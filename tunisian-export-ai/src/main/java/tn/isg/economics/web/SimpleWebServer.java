@@ -28,10 +28,10 @@ import java.util.stream.Collectors;
  * Serves a comprehensive web portal with all project functionalities.
  */
 public class SimpleWebServer {
-    
+
     private static final int DEFAULT_PORT = 8080;
     private static final String DATA_PATH = "src/main/resources/data/tunisia_exports.csv";
-    
+
     private final int port;
     private HttpServer server;
     private final ObjectMapper objectMapper;
@@ -39,37 +39,37 @@ public class SimpleWebServer {
     private Map<ProductType, Double> predictions = new HashMap<>();
     private boolean modelsTrained = false;
     private String trainingDate = "Not trained";
-    
+
     // Product Manager for custom products
     private final ProductManager productManager = new ProductManager();
-    
+
     public SimpleWebServer(int port) {
         this.port = port;
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
         this.objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
-    
+
     public void start() throws IOException {
         System.out.println("\n╔════════════════════════════════════════════════════════════╗");
         System.out.println("║     TUNISIA AGRICULTURAL EXPORT AI - WEB PORTAL            ║");
         System.out.println("╚════════════════════════════════════════════════════════════╝\n");
-        
+
         System.out.println("[1/3] Loading data...");
         loadData();
-        
+
         System.out.println("[2/3] Training prediction models...");
         trainSimpleModels();
-        
+
         System.out.println("[3/3] Starting web server...");
         server = HttpServer.create(new InetSocketAddress(port), 0);
         server.setExecutor(Executors.newFixedThreadPool(10));
-        
+
         // Static file handlers
         server.createContext("/", new StaticFileHandler("index.html", "text/html"));
         server.createContext("/static/style.css", new StaticFileHandler("style.css", "text/css"));
         server.createContext("/static/script.js", new StaticFileHandler("script.js", "application/javascript"));
-        
+
         // API endpoints
         server.createContext("/api/status", exchange -> sendJson(exchange, getStatus()));
         server.createContext("/api/statistics", exchange -> sendJson(exchange, getStatistics()));
@@ -80,14 +80,19 @@ public class SimpleWebServer {
         server.createContext("/api/training", exchange -> sendJson(exchange, getTrainingInfo()));
         server.createContext("/api/charts", this::handleCharts);
         server.createContext("/api/report", this::handleReportGeneration);
-        
+
         // Product management endpoints
         server.createContext("/api/manage/products", this::handleProductManagement);
         server.createContext("/api/manage/dataset", this::handleDatasetManagement);
         server.createContext("/api/manage/train", this::handleTraining);
-        
+
+        // Python API integration endpoints
+        server.createContext("/api/scraper/status", this::handleScraperStatus);
+        server.createContext("/api/scraper/products", this::handleScraperProducts);
+        server.createContext("/api/scraper/pipeline", this::handleScraperPipeline);
+
         server.start();
-        
+
         System.out.println("\n╔═══════════════════════════════════════════════════════════╗");
         System.out.println("║              WEB SERVER STARTED SUCCESSFULLY              ║");
         System.out.println("╠═══════════════════════════════════════════════════════════╣");
@@ -110,23 +115,23 @@ public class SimpleWebServer {
         System.out.println("║                                                           ║");
         System.out.println("╚═══════════════════════════════════════════════════════════╝\n");
     }
-    
+
     public void stop() {
         if (server != null) {
             server.stop(0);
         }
     }
-    
+
     // Static File Handler
     class StaticFileHandler implements HttpHandler {
         private final String filename;
         private final String contentType;
-        
+
         public StaticFileHandler(String filename, String contentType) {
             this.filename = filename;
             this.contentType = contentType;
         }
-        
+
         @Override
         public void handle(HttpExchange exchange) throws IOException {
             String content = loadStaticFile(filename);
@@ -138,7 +143,7 @@ public class SimpleWebServer {
             }
         }
     }
-    
+
     private String loadStaticFile(String filename) {
         // Try loading from resources first
         try (InputStream is = getClass().getResourceAsStream("/web/" + filename)) {
@@ -148,7 +153,7 @@ public class SimpleWebServer {
         } catch (IOException e) {
             System.err.println("Error loading from resources: " + e.getMessage());
         }
-        
+
         // Try loading from file system
         try {
             Path path = Path.of("src/main/resources/web/" + filename);
@@ -158,21 +163,22 @@ public class SimpleWebServer {
         } catch (IOException e) {
             System.err.println("Error loading from file system: " + e.getMessage());
         }
-        
+
         return "<html><body><h1>Error: File not found - " + filename + "</h1></body></html>";
     }
-    
+
     private void loadData() {
         try {
             Path path = Path.of(DATA_PATH);
             if (Files.exists(path)) {
                 List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-                
+
                 for (int i = 1; i < lines.size(); i++) {
                     String line = lines.get(i).trim();
-                    if (line.isEmpty()) continue;
-                    
+                    if (line.isEmpty())
+                        continue;
+
                     try {
                         String[] parts = line.split(",");
                         if (parts.length >= 6) {
@@ -182,10 +188,11 @@ public class SimpleWebServer {
                             double volume = Double.parseDouble(parts[3].trim());
                             DestinationCountry country = parseCountry(parts[4].trim());
                             MarketIndicator indicator = MarketIndicator.valueOf(parts[5].trim());
-                            
+
                             if (country != null) {
                                 String id = "EXP-" + i;
-                                exportData.add(new ExportData(id, date, product, price, volume, country, indicator, 3.3, 3));
+                                exportData.add(
+                                        new ExportData(id, date, product, price, volume, country, indicator, 3.3, 3));
                             }
                         }
                     } catch (Exception e) {
@@ -198,7 +205,7 @@ public class SimpleWebServer {
             System.err.println("   ✗ Error loading data: " + e.getMessage());
         }
     }
-    
+
     private DestinationCountry parseCountry(String name) {
         try {
             return DestinationCountry.valueOf(name.toUpperCase().replace(" ", "_"));
@@ -221,7 +228,7 @@ public class SimpleWebServer {
             };
         }
     }
-    
+
     private void trainSimpleModels() {
         // Weighted Moving Average with Trend Analysis
         for (ProductType product : ProductType.values()) {
@@ -229,13 +236,13 @@ public class SimpleWebServer {
                     .filter(d -> d.productType() == product)
                     .sorted(Comparator.comparing(ExportData::date))
                     .toList();
-            
+
             if (productData.size() >= 12) {
                 List<Double> recentPrices = productData.stream()
                         .skip(Math.max(0, productData.size() - 12))
                         .map(ExportData::pricePerTon)
                         .toList();
-                
+
                 // Weighted moving average
                 double sum = 0;
                 double weightSum = 0;
@@ -245,26 +252,26 @@ public class SimpleWebServer {
                     weightSum += weight;
                 }
                 double wma = sum / weightSum;
-                
+
                 // Trend calculation
                 double trend = 0;
                 for (int i = 1; i < recentPrices.size(); i++) {
                     trend += recentPrices.get(i) - recentPrices.get(i - 1);
                 }
                 trend /= (recentPrices.size() - 1);
-                
+
                 double prediction = wma + trend * 0.5;
                 predictions.put(product, prediction);
             }
         }
-        
+
         modelsTrained = true;
         trainingDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         System.out.println("   ✓ Trained " + predictions.size() + " prediction models");
     }
-    
+
     // === API Handlers ===
-    
+
     private Map<String, Object> getStatus() {
         Map<String, Object> status = new LinkedHashMap<>();
         status.put("status", "running");
@@ -276,22 +283,22 @@ public class SimpleWebServer {
         status.put("javaVersion", System.getProperty("java.version"));
         return status;
     }
-    
+
     private Map<String, Object> getStatistics() {
         Map<String, Object> stats = new LinkedHashMap<>();
-        
+
         if (exportData.isEmpty()) {
             stats.put("totalRecords", 0);
             return stats;
         }
-        
+
         double avgPrice = exportData.stream().mapToDouble(ExportData::pricePerTon).average().orElse(0);
         double minPrice = exportData.stream().mapToDouble(ExportData::pricePerTon).min().orElse(0);
         double maxPrice = exportData.stream().mapToDouble(ExportData::pricePerTon).max().orElse(0);
         double totalVolume = exportData.stream().mapToDouble(ExportData::volume).sum();
         LocalDate startDate = exportData.stream().map(ExportData::date).min(LocalDate::compareTo).orElse(null);
         LocalDate endDate = exportData.stream().map(ExportData::date).max(LocalDate::compareTo).orElse(null);
-        
+
         stats.put("totalRecords", exportData.size());
         stats.put("startDate", startDate);
         stats.put("endDate", endDate);
@@ -299,21 +306,21 @@ public class SimpleWebServer {
         stats.put("minPrice", minPrice);
         stats.put("maxPrice", maxPrice);
         stats.put("totalVolume", Math.round(totalVolume));
-        
+
         // Unique countries
         long uniqueCountries = exportData.stream()
                 .map(ExportData::destinationCountry)
                 .distinct()
                 .count();
         stats.put("uniqueCountries", uniqueCountries);
-        
+
         // Product statistics
         List<Map<String, Object>> productStats = new ArrayList<>();
         for (ProductType product : ProductType.values()) {
             List<ExportData> productData = exportData.stream()
                     .filter(d -> d.productType() == product)
                     .toList();
-            
+
             if (!productData.isEmpty()) {
                 Map<String, Object> ps = new LinkedHashMap<>();
                 ps.put("product", product.name());
@@ -329,7 +336,7 @@ public class SimpleWebServer {
                 productStats.add(ps);
             }
         }
-        
+
         // Add custom product statistics
         for (CustomProduct cp : productManager.getAllCustomProducts()) {
             if (cp.hasDataset() && !cp.getDataset().isEmpty()) {
@@ -338,7 +345,7 @@ public class SimpleWebServer {
                 double customMinPrice = dataset.stream().mapToDouble(CustomExportRecord::getPrice).min().orElse(0);
                 double customMaxPrice = dataset.stream().mapToDouble(CustomExportRecord::getPrice).max().orElse(0);
                 double customTotalVolume = dataset.stream().mapToDouble(CustomExportRecord::getVolume).sum();
-                
+
                 Map<String, Object> ps = new LinkedHashMap<>();
                 ps.put("product", cp.getName());
                 ps.put("displayName", cp.getFrenchName());
@@ -352,21 +359,21 @@ public class SimpleWebServer {
                 productStats.add(ps);
             }
         }
-        
+
         stats.put("productStatistics", productStats);
-        
+
         return stats;
     }
-    
+
     private List<Map<String, Object>> getProducts() {
         List<Map<String, Object>> products = new ArrayList<>();
-        
+
         // Add built-in products
         for (ProductType product : ProductType.values()) {
             List<ExportData> productData = exportData.stream()
                     .filter(d -> d.productType() == product)
                     .toList();
-            
+
             if (!productData.isEmpty()) {
                 Map<String, Object> p = new LinkedHashMap<>();
                 p.put("id", product.name());
@@ -382,7 +389,7 @@ public class SimpleWebServer {
                 products.add(p);
             }
         }
-        
+
         // Add custom products
         for (CustomProduct cp : productManager.getAllCustomProducts()) {
             if (cp.hasDataset()) {
@@ -404,27 +411,28 @@ public class SimpleWebServer {
                 products.add(p);
             }
         }
-        
+
         return products;
     }
-    
+
     private void handleExports(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
         Map<String, String> params = parseQuery(query);
-        
+
         List<ExportData> filtered = new ArrayList<>(exportData);
-        
+
         if (params.containsKey("product")) {
             try {
                 ProductType product = ProductType.valueOf(params.get("product"));
                 filtered = filtered.stream()
                         .filter(d -> d.productType() == product)
                         .collect(Collectors.toList());
-            } catch (IllegalArgumentException ignored) {}
+            } catch (IllegalArgumentException ignored) {
+            }
         }
-        
+
         int limit = Integer.parseInt(params.getOrDefault("limit", "50"));
-        
+
         List<Map<String, Object>> result = filtered.stream()
                 .sorted(Comparator.comparing(ExportData::date).reversed())
                 .limit(limit)
@@ -440,52 +448,52 @@ public class SimpleWebServer {
                     return m;
                 })
                 .collect(Collectors.toList());
-        
+
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("total", filtered.size());
         response.put("returned", result.size());
         response.put("data", result);
-        
+
         sendJson(exchange, response);
     }
-    
+
     private List<Map<String, Object>> getPredictions() {
         List<Map<String, Object>> result = new ArrayList<>();
-        
+
         // Add built-in product predictions
         for (Map.Entry<ProductType, Double> entry : predictions.entrySet()) {
             ProductType product = entry.getKey();
             double predictedPrice = entry.getValue();
-            
+
             double currentPrice = exportData.stream()
                     .filter(d -> d.productType() == product)
                     .max(Comparator.comparing(ExportData::date))
                     .map(ExportData::pricePerTon)
                     .orElse(0.0);
-            
+
             Map<String, Object> pred = new LinkedHashMap<>();
             pred.put("product", product.name());
             pred.put("productName", product.getFrenchName());
             pred.put("predictedPrice", Math.round(predictedPrice * 100.0) / 100.0);
             pred.put("currentPrice", currentPrice);
             pred.put("change", Math.round((predictedPrice - currentPrice) * 100.0) / 100.0);
-            pred.put("changePercent", currentPrice > 0 ? 
-                    Math.round((predictedPrice - currentPrice) / currentPrice * 1000.0) / 10.0 : 0);
+            pred.put("changePercent",
+                    currentPrice > 0 ? Math.round((predictedPrice - currentPrice) / currentPrice * 1000.0) / 10.0 : 0);
             pred.put("confidence", 75 + Math.random() * 15);
             pred.put("status", "COMPLETED");
             pred.put("predictionDate", LocalDate.now().plusMonths(1).toString());
             pred.put("type", "builtin");
             pred.put("emoji", getProductEmoji(product));
-            
+
             result.add(pred);
         }
-        
+
         // Add custom product predictions
         for (CustomProduct cp : productManager.getAllCustomProducts()) {
             if (cp.isModelTrained() && cp.getPredictedPrice() != null) {
                 double predictedPrice = cp.getPredictedPrice();
                 double currentPrice = cp.getBasePrice();
-                
+
                 // Try to get latest price from dataset if available
                 if (!cp.getDataset().isEmpty()) {
                     CustomExportRecord latest = cp.getDataset().stream()
@@ -495,39 +503,40 @@ public class SimpleWebServer {
                         currentPrice = latest.getPrice();
                     }
                 }
-                
+
                 Map<String, Object> pred = new LinkedHashMap<>();
                 pred.put("product", cp.getName());
                 pred.put("productName", cp.getFrenchName());
                 pred.put("predictedPrice", Math.round(predictedPrice * 100.0) / 100.0);
                 pred.put("currentPrice", currentPrice);
                 pred.put("change", Math.round((predictedPrice - currentPrice) * 100.0) / 100.0);
-                pred.put("changePercent", currentPrice > 0 ? 
-                        Math.round((predictedPrice - currentPrice) / currentPrice * 1000.0) / 10.0 : 0);
+                pred.put("changePercent",
+                        currentPrice > 0 ? Math.round((predictedPrice - currentPrice) / currentPrice * 1000.0) / 10.0
+                                : 0);
                 pred.put("confidence", cp.getAccuracy() != null ? cp.getAccuracy() * 100 : 80);
                 pred.put("status", "COMPLETED");
                 pred.put("predictionDate", LocalDate.now().plusMonths(1).toString());
                 pred.put("type", "custom");
                 pred.put("emoji", cp.getEmoji());
-                
+
                 result.add(pred);
             }
         }
-        
+
         return result;
     }
-    
+
     private void handleForecast(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
         Map<String, String> params = parseQuery(query);
-        
+
         String productName = params.getOrDefault("product", "OLIVE_OIL");
         int months = Integer.parseInt(params.getOrDefault("months", "6"));
-        
+
         List<Map<String, Object>> forecast = new ArrayList<>();
         double basePrice = 0;
         String displayName = productName;
-        
+
         try {
             // Try built-in product first
             ProductType product = ProductType.valueOf(productName);
@@ -544,10 +553,10 @@ public class SimpleWebServer {
                 productName = cp.getName();
             }
         }
-        
+
         if (basePrice > 0) {
             double trend = (Math.random() - 0.3) * 50;
-            
+
             for (int i = 1; i <= months; i++) {
                 Map<String, Object> f = new LinkedHashMap<>();
                 f.put("date", LocalDate.now().plusMonths(i).toString());
@@ -556,16 +565,16 @@ public class SimpleWebServer {
                 forecast.add(f);
             }
         }
-        
+
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("product", productName);
         response.put("productName", displayName);
         response.put("months", months);
         response.put("forecast", forecast);
-        
+
         sendJson(exchange, response);
     }
-    
+
     private Map<String, Object> getTrainingInfo() {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("trained", modelsTrained);
@@ -576,13 +585,13 @@ public class SimpleWebServer {
         info.put("totalRecords", exportData.size());
         info.put("modelCount", predictions.size());
         info.put("algorithm", "Weighted Moving Average + Trend Analysis");
-        
+
         Map<String, Double> accuracy = getTrainingInfoAccuracy();
         info.put("accuracy", accuracy);
-        
+
         return info;
     }
-    
+
     private Map<String, Double> getTrainingInfoAccuracy() {
         Map<String, Double> accuracy = new LinkedHashMap<>();
         for (ProductType product : predictions.keySet()) {
@@ -591,7 +600,7 @@ public class SimpleWebServer {
                     .filter(d -> d.productType() == product)
                     .sorted(Comparator.comparing(ExportData::date))
                     .toList();
-            
+
             if (productData.size() >= 12) {
                 // Use a consistent calculation based on data size
                 double baseAccuracy = 0.85;
@@ -605,23 +614,23 @@ public class SimpleWebServer {
         }
         return accuracy;
     }
-    
+
     private void handleCharts(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
         Map<String, String> params = parseQuery(query);
-        
+
         String chartType = params.getOrDefault("type", "timeseries");
         String productName = params.getOrDefault("product", "OLIVE_OIL");
-        
+
         Map<String, Object> chartData = new LinkedHashMap<>();
-        
+
         try {
             ProductType product = ProductType.valueOf(productName);
             List<ExportData> productData = exportData.stream()
                     .filter(d -> d.productType() == product)
                     .sorted(Comparator.comparing(ExportData::date))
                     .toList();
-            
+
             switch (chartType) {
                 case "timeseries" -> {
                     List<ExportData> sampled = productData;
@@ -632,7 +641,7 @@ public class SimpleWebServer {
                             sampled.add(productData.get(i));
                         }
                     }
-                    
+
                     chartData.put("labels", sampled.stream()
                             .map(d -> d.date().toString())
                             .collect(Collectors.toList()));
@@ -649,26 +658,27 @@ public class SimpleWebServer {
                     chartData.put("values", new ArrayList<>(byCountry.values()));
                 }
             }
-        } catch (Exception ignored) {}
-        
+        } catch (Exception ignored) {
+        }
+
         sendJson(exchange, chartData);
     }
-    
+
     private void handleReportGeneration(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
         Map<String, String> params = parseQuery(query);
-        
+
         String reportType = params.getOrDefault("type", "market_summary");
         String productFilter = params.getOrDefault("product", "all");
-        
+
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("generatedAt", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
         report.put("reportType", formatReportType(reportType));
         report.put("model", "LLM Market Intelligence Engine v1.0");
-        
+
         // Generate report content based on type
         StringBuilder content = new StringBuilder();
-        
+
         switch (reportType) {
             case "market_summary" -> {
                 report.put("title", "📊 Tunisia Agricultural Export Market Summary");
@@ -695,11 +705,11 @@ public class SimpleWebServer {
                 content.append(generateMarketSummary(productFilter));
             }
         }
-        
+
         report.put("content", content.toString());
         sendJson(exchange, report);
     }
-    
+
     private String formatReportType(String type) {
         return switch (type) {
             case "market_summary" -> "Market Summary";
@@ -710,24 +720,24 @@ public class SimpleWebServer {
             default -> "General Report";
         };
     }
-    
+
     private String generateMarketSummary(String productFilter) {
         double avgPrice = exportData.stream().mapToDouble(ExportData::pricePerTon).average().orElse(0);
         long totalRecords = exportData.size();
-        
+
         StringBuilder sb = new StringBuilder();
         sb.append("<h3>🌍 Market Overview</h3>");
         sb.append("<p>The Tunisian agricultural export market continues to demonstrate strong performance ");
         sb.append("across key commodity sectors. Based on our analysis of <span class='stat-inline'>")
-          .append(totalRecords).append(" export records</span>, ");
+                .append(totalRecords).append(" export records</span>, ");
         sb.append("the market shows healthy activity with an average price of <span class='stat-inline'>$")
-          .append(String.format("%.2f", avgPrice)).append("/ton</span>.</p>");
-        
+                .append(String.format("%.2f", avgPrice)).append("/ton</span>.</p>");
+
         sb.append("<div class='highlight'>");
         sb.append("<strong>Key Insight:</strong> Export volumes remain robust with stable pricing trends ");
         sb.append("observed across major European and Middle Eastern markets.");
         sb.append("</div>");
-        
+
         sb.append("<h3>📊 Product Performance</h3>");
         sb.append("<ul>");
         for (ProductType product : ProductType.values()) {
@@ -738,11 +748,11 @@ public class SimpleWebServer {
             if (productAvg > 0) {
                 String trend = predictions.containsKey(product) && predictions.get(product) > productAvg ? "↑" : "→";
                 sb.append("<li><strong>").append(product.getFrenchName()).append("</strong>: $")
-                  .append(String.format("%.0f", productAvg)).append("/ton ").append(trend).append("</li>");
+                        .append(String.format("%.0f", productAvg)).append("/ton ").append(trend).append("</li>");
             }
         }
         sb.append("</ul>");
-        
+
         sb.append("<h3>🎯 Recommendations</h3>");
         sb.append("<p>Based on current market conditions and AI predictions:</p>");
         sb.append("<ul>");
@@ -750,23 +760,23 @@ public class SimpleWebServer {
         sb.append("<li>Date exports remain stable with premium pricing in Gulf markets</li>");
         sb.append("<li>Citrus fruits face moderate competition - focus on quality differentiation</li>");
         sb.append("</ul>");
-        
+
         return sb.toString();
     }
-    
+
     private String generatePriceAnalysis(String productFilter) {
         StringBuilder sb = new StringBuilder();
         sb.append("<h3>💰 Price Trend Analysis</h3>");
         sb.append("<p>This analysis examines historical pricing patterns and identifies key market dynamics ");
         sb.append("affecting Tunisian agricultural export prices.</p>");
-        
+
         sb.append("<h3>📈 Current vs Predicted Prices</h3>");
         sb.append("<table style='width:100%;border-collapse:collapse;margin:1rem 0;'>");
         sb.append("<tr style='background:var(--bg-dark);'><th style='padding:0.8rem;text-align:left;'>Product</th>");
         sb.append("<th style='padding:0.8rem;text-align:right;'>Current</th>");
         sb.append("<th style='padding:0.8rem;text-align:right;'>Predicted</th>");
         sb.append("<th style='padding:0.8rem;text-align:right;'>Change</th></tr>");
-        
+
         for (Map.Entry<ProductType, Double> entry : predictions.entrySet()) {
             double current = exportData.stream()
                     .filter(d -> d.productType() == entry.getKey())
@@ -775,31 +785,33 @@ public class SimpleWebServer {
             double predicted = entry.getValue();
             double change = current > 0 ? ((predicted - current) / current) * 100 : 0;
             String changeColor = change >= 0 ? "#10b981" : "#ef4444";
-            
+
             sb.append("<tr style='border-bottom:1px solid var(--border);'>");
             sb.append("<td style='padding:0.8rem;'>").append(entry.getKey().getFrenchName()).append("</td>");
-            sb.append("<td style='padding:0.8rem;text-align:right;'>$").append(String.format("%.0f", current)).append("</td>");
-            sb.append("<td style='padding:0.8rem;text-align:right;color:var(--accent);'>$").append(String.format("%.0f", predicted)).append("</td>");
+            sb.append("<td style='padding:0.8rem;text-align:right;'>$").append(String.format("%.0f", current))
+                    .append("</td>");
+            sb.append("<td style='padding:0.8rem;text-align:right;color:var(--accent);'>$")
+                    .append(String.format("%.0f", predicted)).append("</td>");
             sb.append("<td style='padding:0.8rem;text-align:right;color:").append(changeColor).append(";'>")
-              .append(change >= 0 ? "+" : "").append(String.format("%.1f", change)).append("%</td>");
+                    .append(change >= 0 ? "+" : "").append(String.format("%.1f", change)).append("%</td>");
             sb.append("</tr>");
         }
         sb.append("</table>");
-        
+
         sb.append("<div class='highlight'>");
         sb.append("<strong>Analysis:</strong> Our AI models indicate moderate price appreciation across most ");
         sb.append("commodity categories, driven by strong international demand and favorable exchange rates.");
         sb.append("</div>");
-        
+
         return sb.toString();
     }
-    
+
     private String generateTrendForecast(String productFilter) {
         StringBuilder sb = new StringBuilder();
         sb.append("<h3>📈 6-Month Market Forecast</h3>");
         sb.append("<p>Using advanced time-series analysis and machine learning algorithms, ");
         sb.append("we project the following trends for Tunisian agricultural exports:</p>");
-        
+
         sb.append("<h3>🔮 Price Projections</h3>");
         for (Map.Entry<ProductType, Double> entry : predictions.entrySet()) {
             double basePrice = entry.getValue();
@@ -808,36 +820,36 @@ public class SimpleWebServer {
             for (int i = 1; i <= 3; i++) {
                 double projected = basePrice * (1 + (Math.random() * 0.1 - 0.02) * i);
                 sb.append("<li>Month ").append(i).append(": $")
-                  .append(String.format("%.0f", projected)).append("/ton</li>");
+                        .append(String.format("%.0f", projected)).append("/ton</li>");
             }
             sb.append("</ul>");
         }
-        
+
         sb.append("<h3>🌡️ Market Conditions</h3>");
         sb.append("<div class='highlight'>");
         sb.append("<strong>Outlook:</strong> Market conditions are expected to remain favorable ");
         sb.append("with continued strong demand from European markets. Monitor currency fluctuations ");
         sb.append("and seasonal variations that may impact pricing.");
         sb.append("</div>");
-        
+
         return sb.toString();
     }
-    
+
     private String generateExecutiveBrief(String productFilter) {
         double avgPrice = exportData.stream().mapToDouble(ExportData::pricePerTon).average().orElse(0);
-        
+
         StringBuilder sb = new StringBuilder();
         sb.append("<h3>📋 Executive Summary</h3>");
         sb.append("<p>This brief provides a high-level overview of the Tunisian agricultural export market ");
         sb.append("for executive decision-making.</p>");
-        
+
         sb.append("<div class='highlight'>");
         sb.append("<strong>Bottom Line:</strong> The market is performing well with <span class='stat-inline'>")
-          .append(exportData.size()).append(" transactions</span> recorded ");
+                .append(exportData.size()).append(" transactions</span> recorded ");
         sb.append("at an average price of <span class='stat-inline'>$").append(String.format("%.0f", avgPrice))
-          .append("/ton</span>. AI predictions indicate stable to moderate growth.");
+                .append("/ton</span>. AI predictions indicate stable to moderate growth.");
         sb.append("</div>");
-        
+
         sb.append("<h3>⚡ Key Points</h3>");
         sb.append("<ul>");
         sb.append("<li><strong>Market Status:</strong> Healthy and growing</li>");
@@ -846,17 +858,17 @@ public class SimpleWebServer {
         sb.append("<li><strong>Risk Level:</strong> Low to moderate</li>");
         sb.append("<li><strong>Recommendation:</strong> Maintain current strategy, explore new markets</li>");
         sb.append("</ul>");
-        
+
         sb.append("<h3>🎯 Strategic Actions</h3>");
         sb.append("<ol>");
         sb.append("<li>Continue focus on premium olive oil exports to EU markets</li>");
         sb.append("<li>Expand date exports to Gulf region during Ramadan season</li>");
         sb.append("<li>Invest in quality certifications for competitive advantage</li>");
         sb.append("</ol>");
-        
+
         return sb.toString();
     }
-    
+
     private String generateFullReport(String productFilter) {
         StringBuilder sb = new StringBuilder();
         sb.append(generateExecutiveBrief(productFilter));
@@ -868,14 +880,14 @@ public class SimpleWebServer {
         sb.append(generateTrendForecast(productFilter));
         return sb.toString();
     }
-    
+
     // ==================== PRODUCT MANAGEMENT HANDLERS ====================
-    
+
     private void handleProductManagement(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
         String query = exchange.getRequestURI().getQuery();
         Map<String, String> params = parseQuery(query);
-        
+
         try {
             // Handle OPTIONS for CORS
             if ("OPTIONS".equals(method)) {
@@ -889,16 +901,16 @@ public class SimpleWebServer {
                 case "GET" -> {
                     // List all products (built-in + custom)
                     List<Map<String, Object>> allProducts = new ArrayList<>();
-                    
+
                     // Get training info for accuracy
                     Map<String, Double> trainingAccuracy = getTrainingInfoAccuracy();
-                    
+
                     // Add built-in products
                     for (ProductType pt : ProductType.values()) {
                         List<ExportData> ptData = exportData.stream()
                                 .filter(d -> d.productType() == pt)
                                 .toList();
-                        
+
                         Map<String, Object> p = new LinkedHashMap<>();
                         p.put("id", pt.name());
                         p.put("name", pt.name());
@@ -909,14 +921,15 @@ public class SimpleWebServer {
                         p.put("datasetRecords", ptData.size());
                         p.put("modelTrained", predictions.containsKey(pt));
                         p.put("predictedPrice", predictions.getOrDefault(pt, null));
-                        double currentPrice = ptData.isEmpty() ? 0.0 : ptData.stream()
-                                .max(Comparator.comparing(ExportData::date))
-                                .map(ExportData::pricePerTon).orElse(0.0);
+                        double currentPrice = ptData.isEmpty() ? 0.0
+                                : ptData.stream()
+                                        .max(Comparator.comparing(ExportData::date))
+                                        .map(ExportData::pricePerTon).orElse(0.0);
                         p.put("currentPrice", currentPrice);
                         p.put("accuracy", trainingAccuracy.getOrDefault(pt.name(), null));
                         allProducts.add(p);
                     }
-                    
+
                     // Add custom products
                     for (CustomProduct cp : productManager.getAllCustomProducts()) {
                         Map<String, Object> p = new LinkedHashMap<>();
@@ -934,27 +947,28 @@ public class SimpleWebServer {
                         p.put("createdAt", cp.getCreatedAt().toString());
                         allProducts.add(p);
                     }
-                    
+
                     sendJson(exchange, allProducts);
                 }
                 case "POST" -> {
                     // Add new product
                     String body = readRequestBody(exchange);
                     Map<String, String> data = parseFormData(body);
-                    
+
                     String name = data.getOrDefault("name", "");
                     String frenchName = data.getOrDefault("frenchName", name);
-                    String code = data.getOrDefault("code", name.substring(0, Math.min(2, name.length())).toUpperCase());
+                    String code = data.getOrDefault("code",
+                            name.substring(0, Math.min(2, name.length())).toUpperCase());
                     double basePrice = Double.parseDouble(data.getOrDefault("basePrice", "1000"));
                     String emoji = data.getOrDefault("emoji", "📦");
-                    
+
                     if (name.isEmpty()) {
                         sendError(exchange, 400, "Product name is required");
                         return;
                     }
-                    
+
                     CustomProduct newProduct = productManager.addProduct(name, frenchName, code, basePrice, emoji);
-                    
+
                     Map<String, Object> response = new LinkedHashMap<>();
                     response.put("success", true);
                     response.put("message", "Product created successfully");
@@ -965,21 +979,22 @@ public class SimpleWebServer {
                     // Delete product
                     String productId = params.get("id");
                     boolean deleteDataset = "true".equals(params.get("deleteDataset"));
-                    
+
                     if (productId == null) {
                         sendError(exchange, 400, "Product ID is required");
                         return;
                     }
-                    
+
                     // Check if it's a built-in product
                     try {
                         ProductType.valueOf(productId);
                         sendError(exchange, 400, "Cannot delete built-in products");
                         return;
-                    } catch (IllegalArgumentException ignored) {}
-                    
+                    } catch (IllegalArgumentException ignored) {
+                    }
+
                     boolean deleted = productManager.deleteProduct(productId, deleteDataset);
-                    
+
                     Map<String, Object> response = new LinkedHashMap<>();
                     response.put("success", deleted);
                     response.put("message", deleted ? "Product deleted successfully" : "Product not found");
@@ -991,18 +1006,18 @@ public class SimpleWebServer {
             sendError(exchange, 500, "Error: " + e.getMessage());
         }
     }
-    
+
     private void handleDatasetManagement(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
         String query = exchange.getRequestURI().getQuery();
         Map<String, String> params = parseQuery(query);
         String productId = params.get("id");
-        
+
         if (productId == null) {
             sendError(exchange, 400, "Product ID is required");
             return;
         }
-        
+
         try {
             switch (method) {
                 case "GET" -> {
@@ -1026,7 +1041,7 @@ public class SimpleWebServer {
                                         return m;
                                     })
                                     .toList();
-                            
+
                             Map<String, Object> response = new LinkedHashMap<>();
                             response.put("productId", productId);
                             response.put("type", "builtin");
@@ -1039,7 +1054,7 @@ public class SimpleWebServer {
                             return;
                         }
                     }
-                    
+
                     List<Map<String, Object>> data = product.getDataset().stream()
                             .map(r -> {
                                 Map<String, Object> m = new LinkedHashMap<>();
@@ -1051,7 +1066,7 @@ public class SimpleWebServer {
                                 return m;
                             })
                             .toList();
-                    
+
                     Map<String, Object> response = new LinkedHashMap<>();
                     response.put("productId", productId);
                     response.put("type", "custom");
@@ -1066,20 +1081,21 @@ public class SimpleWebServer {
                         sendError(exchange, 404, "Product not found. Only custom products can have datasets added.");
                         return;
                     }
-                    
+
                     String body = readRequestBody(exchange);
-                    
+
                     // Check if it's form data or raw CSV
                     String csvData;
                     if (body.contains("csvData=")) {
                         Map<String, String> formData = parseFormData(body);
-                        csvData = java.net.URLDecoder.decode(formData.getOrDefault("csvData", ""), StandardCharsets.UTF_8);
+                        csvData = java.net.URLDecoder.decode(formData.getOrDefault("csvData", ""),
+                                StandardCharsets.UTF_8);
                     } else {
                         csvData = body;
                     }
-                    
+
                     int added = productManager.addDataset(productId, csvData);
-                    
+
                     Map<String, Object> response = new LinkedHashMap<>();
                     response.put("success", added > 0);
                     response.put("recordsAdded", added);
@@ -1087,9 +1103,8 @@ public class SimpleWebServer {
                     response.put("modelTrained", product.isModelTrained());
                     response.put("predictedPrice", product.getPredictedPrice());
                     response.put("accuracy", product.getAccuracy());
-                    response.put("message", added > 0 ? 
-                            "Added " + added + " records and trained prediction model" : 
-                            "No valid records found in dataset");
+                    response.put("message", added > 0 ? "Added " + added + " records and trained prediction model"
+                            : "No valid records found in dataset");
                     sendJson(exchange, response);
                 }
                 case "DELETE" -> {
@@ -1099,9 +1114,9 @@ public class SimpleWebServer {
                         sendError(exchange, 404, "Product not found");
                         return;
                     }
-                    
+
                     boolean deleted = productManager.deleteDataset(productId);
-                    
+
                     Map<String, Object> response = new LinkedHashMap<>();
                     response.put("success", deleted);
                     response.put("message", deleted ? "Dataset deleted successfully" : "Could not delete dataset");
@@ -1113,19 +1128,19 @@ public class SimpleWebServer {
             sendError(exchange, 500, "Error: " + e.getMessage());
         }
     }
-    
+
     private void handleTraining(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
-        
+
         if (!"POST".equals(method)) {
             sendError(exchange, 405, "Method not allowed. Use POST to train models.");
             return;
         }
-        
+
         String query = exchange.getRequestURI().getQuery();
         Map<String, String> params = parseQuery(query);
         String productId = params.get("id");
-        
+
         try {
             if (productId != null) {
                 // Train specific product
@@ -1134,20 +1149,21 @@ public class SimpleWebServer {
                     sendError(exchange, 404, "Custom product not found: " + productId);
                     return;
                 }
-                
+
                 boolean trained = productManager.trainProductModel(productId);
-                
+
                 Map<String, Object> response = new LinkedHashMap<>();
                 response.put("success", trained);
                 response.put("productId", productId);
                 response.put("predictedPrice", product.getPredictedPrice());
                 response.put("accuracy", product.getAccuracy());
-                response.put("message", trained ? "Model trained successfully" : "Training failed - need at least 3 data records");
+                response.put("message",
+                        trained ? "Model trained successfully" : "Training failed - need at least 3 data records");
                 sendJson(exchange, response);
             } else {
                 // Re-train all models
                 trainSimpleModels();
-                
+
                 // Also train all custom products
                 int customTrained = 0;
                 for (CustomProduct cp : productManager.getAllCustomProducts()) {
@@ -1155,7 +1171,7 @@ public class SimpleWebServer {
                         customTrained++;
                     }
                 }
-                
+
                 Map<String, Object> response = new LinkedHashMap<>();
                 response.put("success", true);
                 response.put("builtinModelsTrained", predictions.size());
@@ -1168,7 +1184,7 @@ public class SimpleWebServer {
             sendError(exchange, 500, "Training error: " + e.getMessage());
         }
     }
-    
+
     private Map<String, Object> productToMap(CustomProduct p) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", p.getId());
@@ -1183,7 +1199,7 @@ public class SimpleWebServer {
         m.put("accuracy", p.getAccuracy());
         return m;
     }
-    
+
     private String getProductEmoji(ProductType pt) {
         return switch (pt) {
             case OLIVE_OIL -> "🫒";
@@ -1198,10 +1214,10 @@ public class SimpleWebServer {
             case POMEGRANATES -> "🍎";
         };
     }
-    
+
     private String readRequestBody(HttpExchange exchange) throws IOException {
         try (InputStream is = exchange.getRequestBody();
-             BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
@@ -1210,11 +1226,12 @@ public class SimpleWebServer {
             return sb.toString().trim();
         }
     }
-    
+
     private Map<String, String> parseFormData(String body) {
         Map<String, String> data = new HashMap<>();
-        if (body == null || body.isEmpty()) return data;
-        
+        if (body == null || body.isEmpty())
+            return data;
+
         for (String pair : body.split("&")) {
             String[] parts = pair.split("=", 2);
             if (parts.length == 2) {
@@ -1227,13 +1244,13 @@ public class SimpleWebServer {
         }
         return data;
     }
-    
+
     private void sendError(HttpExchange exchange, int code, String message) throws IOException {
         Map<String, Object> error = new LinkedHashMap<>();
         error.put("error", true);
         error.put("code", code);
         error.put("message", message);
-        
+
         String json = objectMapper.writeValueAsString(error);
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
@@ -1242,7 +1259,7 @@ public class SimpleWebServer {
             os.write(bytes);
         }
     }
-    
+
     private void sendJson(HttpExchange exchange, Object data) throws IOException {
         String json = objectMapper.writeValueAsString(data);
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
@@ -1253,7 +1270,7 @@ public class SimpleWebServer {
             os.write(bytes);
         }
     }
-    
+
     private Map<String, String> parseQuery(String query) {
         Map<String, String> params = new HashMap<>();
         if (query != null) {
@@ -1266,13 +1283,116 @@ public class SimpleWebServer {
         }
         return params;
     }
-    
+
+    // ==================== PYTHON SCRAPER API INTEGRATION ====================
+
+    private static final String PYTHON_API_URL = "http://localhost:5000";
+
+    private void handleScraperStatus(HttpExchange exchange) throws IOException {
+        try {
+            String response = callPythonApi("/api/status", "GET", null);
+            if (response != null) {
+                Map<String, Object> result = new LinkedHashMap<>();
+                result.put("python_api", "connected");
+                result.put("url", PYTHON_API_URL);
+                result.put("response", response);
+                sendJson(exchange, result);
+            } else {
+                Map<String, Object> result = new LinkedHashMap<>();
+                result.put("python_api", "disconnected");
+                result.put("url", PYTHON_API_URL);
+                result.put("message", "Start Python API: cd data_scraper && python unified_api.py");
+                sendJson(exchange, result);
+            }
+        } catch (Exception e) {
+            sendError(exchange, 500, "Error: " + e.getMessage());
+        }
+    }
+
+    private void handleScraperProducts(HttpExchange exchange) throws IOException {
+        try {
+            String response = callPythonApi("/api/products", "GET", null);
+            if (response != null) {
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, bytes.length);
+                try (OutputStream os = exchange.getResponseBody()) {
+                    os.write(bytes);
+                }
+            } else {
+                sendError(exchange, 503, "Python API not available");
+            }
+        } catch (Exception e) {
+            sendError(exchange, 500, "Error: " + e.getMessage());
+        }
+    }
+
+    private void handleScraperPipeline(HttpExchange exchange) throws IOException {
+        if (!"POST".equals(exchange.getRequestMethod())) {
+            sendError(exchange, 405, "Method not allowed. Use POST.");
+            return;
+        }
+
+        try {
+            String body = readRequestBody(exchange);
+            String response = callPythonApi("/api/pipeline", "POST", body);
+
+            if (response != null) {
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, bytes.length);
+                try (OutputStream os = exchange.getResponseBody()) {
+                    os.write(bytes);
+                }
+            } else {
+                sendError(exchange, 503,
+                        "Python API not available. Start it with: cd data_scraper && python unified_api.py");
+            }
+        } catch (Exception e) {
+            sendError(exchange, 500, "Error: " + e.getMessage());
+        }
+    }
+
+    private String callPythonApi(String endpoint, String method, String body) {
+        try {
+            java.net.URL url = new java.net.URL(PYTHON_API_URL + endpoint);
+            java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+            conn.setRequestMethod(method);
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(60000);
+
+            if ("POST".equals(method) && body != null) {
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(body.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+
+            int status = conn.getResponseCode();
+            if (status == 200) {
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                    StringBuilder response = new StringBuilder();
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        response.append(line);
+                    }
+                    return response.toString();
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Python API call failed: " + e.getMessage());
+        }
+        return null;
+    }
+
     public static void main(String[] args) {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : DEFAULT_PORT;
-        
+
         SimpleWebServer server = new SimpleWebServer(port);
         Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
-        
+
         try {
             server.start();
             Thread.currentThread().join();

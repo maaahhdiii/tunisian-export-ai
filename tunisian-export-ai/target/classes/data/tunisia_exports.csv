@@ -1,5 +1,4 @@
 ﻿date,product_type,price_per_ton,volume_tons,destination_country,market_indicator
-
 2000-01-15,OLIVE_OIL,1100.00,135.0,Spain,STABLE
 2000-01-15,DATES,1800.00,78.0,France,STABLE
 2000-01-15,CITRUS_FRUITS,450.00,160.0,Italy,STABLE
