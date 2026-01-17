@@ -1,0 +1,143 @@
+================================================================================
+           TUNISIA AGRICULTURAL EXPORT AI - DOCUMENTATION INDEX
+================================================================================
+
+                    COMPLETE DOCUMENTATION PACKAGE
+                    
+                    For Beginners & Non-Technical Readers
+                    
+================================================================================
+
+Welcome! This documentation explains everything about the Tunisia Agricultural
+Export AI project. Start with Document 1 and read in order, or jump to any
+document that interests you.
+
+
+================================================================================
+                         DOCUMENT LIST
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  #  │  FILENAME                        │  DESCRIPTION                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  1  │  01_PROJECT_OVERVIEW.txt         │  What is this project? Why was it  │
+│     │                                  │  created? What does it do?         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  2  │  02_TECHNICAL_ARCHITECTURE.txt   │  How is the system built? What     │
+│     │                                  │  are the layers and components?    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  3  │  03_JAVA_FEATURES_EXPLAINED.txt  │  Java programming features used:   │
+│     │                                  │  Records, Enums, Lambdas, etc.     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  4  │  04_AI_AND_PREDICTIONS.txt       │  How does the AI predict prices?   │
+│     │                                  │  What algorithms are used?         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  5  │  05_WEB_PORTAL_GUIDE.txt         │  How to use the web dashboard:     │
+│     │                                  │  All sections and features         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  6  │  06_API_REFERENCE.txt            │  Complete REST API documentation   │
+│     │                                  │  with examples                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  7  │  07_SETUP_AND_INSTALLATION.txt   │  How to install Java, Maven, and   │
+│     │                                  │  run the project                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  8  │  08_CODE_WALKTHROUGH.txt         │  Line-by-line explanation of the   │
+│     │                                  │  source code                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  9  │  09_PRODUCT_MANAGEMENT.txt       │  Dynamic product management: add,  │
+│     │                                  │  delete products & datasets        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                         READING GUIDE
+================================================================================
+
+FOR COMPLETE BEGINNERS:
+    Start with → 01_PROJECT_OVERVIEW.txt
+    Then read → 05_WEB_PORTAL_GUIDE.txt
+    Then read → 07_SETUP_AND_INSTALLATION.txt
+
+FOR LEARNING JAVA:
+    Read → 03_JAVA_FEATURES_EXPLAINED.txt
+    Then → 08_CODE_WALKTHROUGH.txt
+
+FOR UNDERSTANDING AI/ML:
+    Read → 04_AI_AND_PREDICTIONS.txt
+
+FOR DEVELOPERS/PROGRAMMERS:
+    Read → 02_TECHNICAL_ARCHITECTURE.txt
+    Then → 06_API_REFERENCE.txt
+    Then → 08_CODE_WALKTHROUGH.txt
+
+
+================================================================================
+                         QUICK START
+================================================================================
+
+Want to just run the project? Here's the quickest path:
+
+    1. Install Java 21 and Maven (see 07_SETUP_AND_INSTALLATION.txt)
+    
+    2. Open terminal in project folder
+    
+    3. Run: start.bat (Windows) or ./start.sh (Mac/Linux)
+    
+    4. Open browser: http://localhost:9091
+    
+    5. Explore the dashboard!
+
+
+================================================================================
+                         PROJECT SUMMARY
+================================================================================
+
+NAME:       Tunisia Agricultural Export Price Prediction System
+LANGUAGE:   Java 21
+TYPE:       Web Application with AI/ML
+PURPOSE:    Educational demonstration of modern Java development
+
+FEATURES:
+    ✓ 900 export records (2000-2024)
+    ✓ 6 agricultural products tracked
+    ✓ AI price predictions
+    ✓ Interactive web dashboard
+    ✓ REST API for data access
+    ✓ Market intelligence reports
+    ✓ Data visualization with charts
+
+TECHNOLOGIES:
+    ✓ Java 21 (Records, Streams, Lambdas)
+    ✓ Maven (Build tool)
+    ✓ Lombok (Code generation)
+    ✓ Jackson (JSON processing)
+    ✓ Chart.js (Visualizations)
+    ✓ HTML/CSS/JavaScript (Frontend)
+
+
+================================================================================
+                         CONTACT & SUPPORT
+================================================================================
+
+This is an educational project. For questions:
+    - Check the relevant documentation first
+    - Review the README.md file
+    - Look at the source code comments
+
+
+================================================================================
+                         VERSION HISTORY
+================================================================================
+
+v1.0.0 (December 2025)
+    - Initial release
+    - 8 documentation files
+    - Full web portal
+    - AI predictions for 6 products
+    - REST API with 9 endpoints
+
+
+================================================================================
+                         HAPPY LEARNING!
+================================================================================
+

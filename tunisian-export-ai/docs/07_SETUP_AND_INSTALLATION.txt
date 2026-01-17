@@ -1,0 +1,381 @@
+================================================================================
+           TUNISIA AGRICULTURAL EXPORT AI - SETUP AND INSTALLATION
+================================================================================
+
+DOCUMENT 7 OF 8: How to Install and Run the Project
+
+================================================================================
+                         PREREQUISITES
+================================================================================
+
+Before you can run this project, you need to install:
+
+1. JAVA DEVELOPMENT KIT (JDK) 21 or higher
+2. APACHE MAVEN 3.8 or higher
+
+Let's install each one:
+
+
+================================================================================
+                    INSTALLING JAVA 21
+================================================================================
+
+WHAT IS JAVA?
+-------------
+Java is the programming language this project is written in.
+The JDK (Java Development Kit) is what you need to run Java programs.
+
+STEP 1: Check if Java is already installed
+------------------------------------------
+Open a terminal/command prompt and type:
+
+    java -version
+
+If you see something like "java version 21.0.x", Java is installed.
+If you get an error, continue to Step 2.
+
+STEP 2: Download Java 21
+------------------------
+Option A: Oracle JDK (Commercial)
+    https://www.oracle.com/java/technologies/downloads/
+
+Option B: OpenJDK (Free/Open Source) - RECOMMENDED
+    https://adoptium.net/
+    Select: Temurin 21 (LTS)
+
+STEP 3: Install Java
+--------------------
+WINDOWS:
+    1. Run the downloaded installer (.msi)
+    2. Follow the wizard
+    3. Check "Set JAVA_HOME variable" option
+
+MAC:
+    1. Open the downloaded .pkg file
+    2. Follow the installer
+
+LINUX (Ubuntu/Debian):
+    sudo apt update
+    sudo apt install openjdk-21-jdk
+
+STEP 4: Verify Installation
+---------------------------
+Open a NEW terminal and type:
+
+    java -version
+
+You should see:
+    openjdk version "21.0.x" 2024-xx-xx
+    OpenJDK Runtime Environment ...
+
+
+================================================================================
+                    INSTALLING MAVEN
+================================================================================
+
+WHAT IS MAVEN?
+--------------
+Maven is a build tool that:
+- Downloads project dependencies (libraries)
+- Compiles Java code
+- Runs tests
+- Packages the application
+
+STEP 1: Check if Maven is already installed
+-------------------------------------------
+    mvn -version
+
+If you see version info, Maven is installed. Otherwise continue.
+
+STEP 2: Download Maven
+----------------------
+Go to: https://maven.apache.org/download.cgi
+Download: apache-maven-3.9.x-bin.zip
+
+STEP 3: Install Maven
+---------------------
+WINDOWS:
+    1. Extract the ZIP to C:\Program Files\Apache\Maven
+    2. Add to PATH:
+       - Open System Properties → Environment Variables
+       - Edit "Path" variable
+       - Add: C:\Program Files\Apache\Maven\apache-maven-3.9.x\bin
+
+MAC/LINUX:
+    1. Extract to /opt/maven
+    2. Add to ~/.bashrc or ~/.zshrc:
+       export M2_HOME=/opt/maven/apache-maven-3.9.x
+       export PATH=$M2_HOME/bin:$PATH
+    3. Reload: source ~/.bashrc
+
+ALTERNATIVE - Using Package Manager:
+
+WINDOWS (Chocolatey):
+    choco install maven
+
+MAC (Homebrew):
+    brew install maven
+
+LINUX (Ubuntu):
+    sudo apt install maven
+
+STEP 4: Verify Installation
+---------------------------
+Open a NEW terminal:
+
+    mvn -version
+
+You should see:
+    Apache Maven 3.9.x
+    Maven home: ...
+    Java version: 21.0.x
+
+
+================================================================================
+                    GETTING THE PROJECT
+================================================================================
+
+If you have the project files already, skip to the next section.
+
+OPTION 1: Clone from Git Repository
+------------------------------------
+    git clone https://github.com/your-username/tunisian-export-ai.git
+    cd tunisian-export-ai
+
+OPTION 2: Download ZIP
+----------------------
+    1. Download the project ZIP file
+    2. Extract to a folder (e.g., D:\javaagrecultur\tunisian-export-ai)
+    3. Open terminal and navigate there:
+       cd D:\javaagrecultur\tunisian-export-ai
+
+
+================================================================================
+                    BUILDING THE PROJECT
+================================================================================
+
+STEP 1: Open Terminal in Project Folder
+---------------------------------------
+Make sure you're in the folder containing pom.xml:
+
+    cd tunisian-export-ai
+    dir  (or ls on Mac/Linux)
+
+You should see:
+    pom.xml
+    README.md
+    src/
+    docs/
+    ...
+
+STEP 2: Build the Project
+-------------------------
+    mvn clean install
+
+This will:
+    [1/5] Clean previous builds
+    [2/5] Download all dependencies (first time takes 2-5 minutes)
+    [3/5] Compile Java source code
+    [4/5] Run unit tests
+    [5/5] Package the application
+
+SUCCESSFUL BUILD looks like:
+    [INFO] BUILD SUCCESS
+    [INFO] Total time: XX s
+
+STEP 3: Build Without Tests (Faster)
+------------------------------------
+If you just want to compile quickly:
+
+    mvn clean install -DskipTests
+
+
+================================================================================
+                    RUNNING THE PROJECT
+================================================================================
+
+OPTION 1: Use the Batch Script (Easiest - Windows)
+--------------------------------------------------
+Double-click: start.bat
+
+Or from terminal:
+    .\start.bat
+
+This automatically:
+    - Builds the project
+    - Finds an available port
+    - Starts the web server
+    - Opens your browser
+
+OPTION 2: Use Maven Directly
+----------------------------
+    mvn compile
+    mvn exec:java -Dexec.mainClass="tn.isg.economics.web.SimpleWebServer"
+
+OPTION 3: With Custom Port
+--------------------------
+    mvn exec:java -Dexec.mainClass="tn.isg.economics.web.SimpleWebServer" -Dexec.args="3000"
+
+Then open: http://localhost:3000
+
+
+================================================================================
+                    VERIFYING IT WORKS
+================================================================================
+
+STEP 1: Check Console Output
+----------------------------
+You should see:
+    ╔════════════════════════════════════════════════════════════╗
+    ║     TUNISIA AGRICULTURAL EXPORT AI - WEB PORTAL            ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    [1/3] Loading data...
+       ✓ Loaded 900 export records
+    [2/3] Training prediction models...
+       ✓ Trained 6 prediction models
+    [3/3] Starting web server...
+
+    ╔═══════════════════════════════════════════════════════════╗
+    ║              WEB SERVER STARTED SUCCESSFULLY              ║
+    ╚═══════════════════════════════════════════════════════════╝
+
+STEP 2: Open Browser
+--------------------
+Go to: http://localhost:9091
+
+You should see the dashboard with:
+    - Statistics cards
+    - Prediction cards
+    - Charts
+
+STEP 3: Test API
+----------------
+Visit: http://localhost:9091/api/status
+
+You should see JSON:
+    {"status":"running","modelsLoaded":true,"dataRecords":900,...}
+
+
+================================================================================
+                    AVAILABLE BATCH SCRIPTS
+================================================================================
+
+The project includes helper scripts for Windows:
+
+┌─────────────────────┬──────────────────────────────────────────────────────┐
+│ Script              │ Description                                          │
+├─────────────────────┼──────────────────────────────────────────────────────┤
+│ start.bat           │ Main launcher - builds and starts web server         │
+│ start-web.bat       │ Starts web server only (assumes already built)       │
+│ start-training.bat  │ Trains/retrains the prediction models                │
+│ start-console.bat   │ Starts console mode (interactive menu)               │
+└─────────────────────┴──────────────────────────────────────────────────────┘
+
+
+================================================================================
+                    COMMON ISSUES & SOLUTIONS
+================================================================================
+
+ISSUE: "java: command not found"
+--------------------------------
+CAUSE: Java not in PATH
+SOLUTION: 
+    - Reinstall Java with "Add to PATH" option
+    - Or manually add Java bin folder to PATH
+
+ISSUE: "mvn: command not found"
+-------------------------------
+CAUSE: Maven not in PATH
+SOLUTION:
+    - Add Maven bin folder to PATH
+    - Restart terminal after changing PATH
+
+ISSUE: "Port already in use"
+----------------------------
+CAUSE: Another program is using port 9091
+SOLUTION:
+    - Use a different port: mvn exec:java ... -Dexec.args="3000"
+    - Or stop the other program using that port
+
+ISSUE: Build fails with dependency errors
+-----------------------------------------
+CAUSE: Network issues downloading dependencies
+SOLUTION:
+    - Check internet connection
+    - Retry: mvn clean install
+    - Use -U flag to force update: mvn clean install -U
+
+ISSUE: "Could not find or load main class"
+------------------------------------------
+CAUSE: Project not compiled
+SOLUTION:
+    - Run: mvn compile
+    - Then try again
+
+ISSUE: Server starts but page won't load
+----------------------------------------
+CAUSE: Firewall blocking, or wrong URL
+SOLUTION:
+    - Check URL: http://localhost:9091 (not https)
+    - Temporarily disable firewall
+    - Try different browser
+
+
+================================================================================
+                    DEVELOPMENT SETUP (For Programmers)
+================================================================================
+
+If you want to modify the code:
+
+IDE RECOMMENDATIONS:
+--------------------
+1. IntelliJ IDEA (Community or Ultimate)
+   - Best Java IDE
+   - Download: https://www.jetbrains.com/idea/
+
+2. Visual Studio Code with Java Extension Pack
+   - Lightweight
+   - Download: https://code.visualstudio.com/
+
+3. Eclipse IDE
+   - Classic choice
+   - Download: https://www.eclipse.org/
+
+IMPORT PROJECT INTO IDE:
+------------------------
+IntelliJ IDEA:
+    1. File → Open
+    2. Select the folder containing pom.xml
+    3. Trust the project
+    4. Wait for indexing and dependency download
+
+VS Code:
+    1. File → Open Folder
+    2. Select the project folder
+    3. Install recommended Java extensions
+    4. Reload window
+
+LOMBOK SETUP:
+-------------
+This project uses Lombok. Most IDEs need a plugin:
+    - IntelliJ: Settings → Plugins → Search "Lombok" → Install
+    - Eclipse: Run lombok.jar and select Eclipse installation
+    - VS Code: Included in Java Extension Pack
+
+
+================================================================================
+                    UPDATING THE PROJECT
+================================================================================
+
+To get latest changes (if using Git):
+
+    git pull origin main
+    mvn clean install
+
+
+================================================================================
+                      END OF DOCUMENT 7
+              Next: 08_CODE_WALKTHROUGH.txt
+================================================================================
+

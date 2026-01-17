@@ -1,0 +1,362 @@
+================================================================================
+           TUNISIA AGRICULTURAL EXPORT AI - WEB PORTAL USER GUIDE
+================================================================================
+
+DOCUMENT 5 OF 8: How to Use the Web Dashboard
+
+================================================================================
+                         ACCESSING THE PORTAL
+================================================================================
+
+STEP 1: Make sure the server is running
+        (You should see "WEB SERVER STARTED SUCCESSFULLY" in the terminal)
+
+STEP 2: Open any web browser (Chrome, Firefox, Edge, Safari)
+
+STEP 3: Type in the address bar: http://localhost:9091
+
+STEP 4: Press Enter
+
+The dashboard will load showing the main overview page.
+
+
+================================================================================
+                         THE LAYOUT
+================================================================================
+
+The portal has two main areas:
+
+    ┌────────────┬──────────────────────────────────────────────────────────┐
+    │            │                                                          │
+    │            │                    HEADER BAR                            │
+    │            │    [Title]              [Status Badge]  [Refresh Button] │
+    │            ├──────────────────────────────────────────────────────────┤
+    │            │                                                          │
+    │  SIDEBAR   │                                                          │
+    │            │                                                          │
+    │  🏠 Overview│                      MAIN CONTENT AREA                   │
+    │  🔮 Predict │                                                          │
+    │  📊 Analytics                       (Changes based on                  │
+    │  📦 Exports │                        selected menu item)               │
+    │  📈 Forecast│                                                          │
+    │  🧠 Models  │                                                          │
+    │  📝 Reports │                                                          │
+    │  🔌 API     │                                                          │
+    │            │                                                          │
+    │            │                                                          │
+    │  [v1.0.0]  │                                                          │
+    │            │                                                          │
+    └────────────┴──────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                         SECTION 1: OVERVIEW (🏠)
+================================================================================
+
+This is the home page showing key information at a glance.
+
+STATISTICS CARDS:
+-----------------
+Four cards at the top show:
+    ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+    │    📊 900    │  │    🧠 6      │  │   💰 $1784   │  │   🌍 10+     │
+    │Export Records│  │  AI Models   │  │  Avg Price   │  │ Destinations │
+    └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
+
+LATEST AI PREDICTIONS:
+----------------------
+Six cards showing current vs predicted prices for each product:
+    
+    ┌─────────────────────────────────────────────────────────────────┐
+    │  🫒 Huile d'olive                                               │
+    │                                                                 │
+    │  Current        Predicted                              ↓ 5.2%  │
+    │  $4,400         $4,171                                         │
+    │                                                                 │
+    │  ████████████████████░░░░░  Confidence: 80%                    │
+    └─────────────────────────────────────────────────────────────────┘
+
+    - GREEN arrow (↑) = Price expected to increase
+    - RED arrow (↓) = Price expected to decrease
+    - Confidence bar shows how reliable the prediction is
+
+CHARTS:
+-------
+Two interactive charts:
+
+1. PRICE TRENDS (Left)
+   - Line chart showing price history
+   - Dropdown to select product
+   - Hover over points to see exact values
+
+2. EXPORT DISTRIBUTION (Right)
+   - Doughnut chart showing export destinations
+   - Shows where Tunisia exports the most
+
+
+================================================================================
+                         SECTION 2: AI PREDICTIONS (🔮)
+================================================================================
+
+Detailed view of all predictions.
+
+Each product has a large card showing:
+    - Product icon and name
+    - Current market price
+    - AI predicted price
+    - Percentage change
+    - Confidence score with visual bar
+    - Prediction date
+    - Status (COMPLETED, PENDING, etc.)
+
+HOW TO USE:
+-----------
+1. Click "AI Predictions" in sidebar
+2. Review each product's prediction
+3. Pay attention to confidence scores
+4. Higher confidence = more reliable prediction
+
+
+================================================================================
+                         SECTION 3: ANALYTICS (📊)
+================================================================================
+
+Comprehensive statistics about the data.
+
+DISPLAYS:
+---------
+1. Overall Statistics
+   - Total records count
+   - Average price
+   - Minimum and maximum prices
+   - Date range
+
+2. Product Statistics
+   - Average price per product
+   - Records per product
+   
+3. Record Distribution
+   - How many records for each product
+
+4. Price Ranges
+   - Minimum to maximum price for each product
+
+
+================================================================================
+                         SECTION 4: EXPORT DATA (📦)
+================================================================================
+
+Browse and filter the actual export records.
+
+FILTERING OPTIONS:
+------------------
+    Product: [All Products ▼]  Limit: [50 ▼]  [📥 Export CSV]
+
+    - Product: Filter by specific product type
+    - Limit: Show 25, 50, or 100 records
+    - Export CSV: Download data as file
+
+DATA TABLE:
+-----------
+    ┌────────────┬────────────────┬───────────┬────────┬─────────────┬───────────┐
+    │ Date       │ Product        │ Price     │ Volume │ Destination │ Indicator │
+    ├────────────┼────────────────┼───────────┼────────┼─────────────┼───────────┤
+    │ 2024-12-01 │ 🫒 Olive Oil   │ $4,400    │ 160t   │ Spain       │  RISING   │
+    │ 2024-12-01 │ 🌴 Dates       │ $3,400    │ 105t   │ USA         │  RISING   │
+    │ 2024-12-01 │ 🍅 Tomatoes    │ $950      │ 180t   │ France      │  STABLE   │
+    └────────────┴────────────────┴───────────┴────────┴─────────────┴───────────┘
+
+INDICATOR COLORS:
+-----------------
+    🔵 STABLE = Blue badge (steady prices)
+    🟢 RISING = Green badge (prices going up)
+    🔴 FALLING = Red badge (prices going down)
+    🟡 VOLATILE = Yellow badge (unpredictable)
+
+
+================================================================================
+                         SECTION 5: FORECASTING (📈)
+================================================================================
+
+View 6-month price forecasts.
+
+CONTROLS:
+---------
+    Product: [Olive Oil ▼]
+
+    Select which product to see forecasts for.
+
+FORECAST CHART:
+---------------
+Bar chart showing predicted prices for the next 6 months.
+Bars get lighter as they go further into the future
+(representing decreasing confidence).
+
+FORECAST DETAILS:
+-----------------
+Six cards below the chart, one for each month:
+    ┌──────────────┐
+    │  2026-01-28  │  ← Future date
+    │   $4,200     │  ← Predicted price
+    │ Conf: 80%    │  ← Confidence level
+    └──────────────┘
+
+
+================================================================================
+                         SECTION 6: ML MODELS (🧠)
+================================================================================
+
+Information about the trained machine learning models.
+
+TRAINING OVERVIEW CARD:
+-----------------------
+    - Training Date: When models were trained
+    - Total Records: How much data was used
+    - Models Trained: How many models (one per product)
+    - Algorithm: "Weighted Moving Average + Trend Analysis"
+
+MODEL ACCURACY CARD:
+--------------------
+Shows R² (accuracy) score for each product:
+
+    🌶️ PEPPERS         ████████████████████░░░░  91.3%
+    🍊 CITRUS_FRUITS    ████████████████████░░░░  91.0%
+    🍅 TOMATOES         ████████████████████░░░░  89.9%
+    🫒 OLIVE_OIL        ████████████████████░░░░  90.0%
+    🌴 DATES            ████████████████████░░░░  92.2%
+    🌾 WHEAT            █████████████████░░░░░░░  85.1%
+
+Higher percentage = better model performance.
+
+
+================================================================================
+                         SECTION 7: AI REPORTS (📝)
+================================================================================
+
+Generate AI-powered market intelligence reports.
+
+REPORT GENERATOR:
+-----------------
+    Report Type: [Market Summary ▼]     Focus Product: [All Products ▼]
+    
+    [✨ Generate AI Report]
+
+REPORT TYPES:
+-------------
+1. 📊 Market Summary - Overview of market conditions
+2. 💰 Price Analysis - Detailed price comparisons
+3. 📈 Trend Forecast - Future predictions
+4. 📋 Executive Brief - Concise summary for executives
+5. 📑 Full Report - All of the above combined
+
+GENERATED REPORT:
+-----------------
+After clicking generate, a report appears with:
+    - Title
+    - Generation timestamp
+    - Report type
+    - Formatted content with statistics
+    
+    Actions:
+    [📋 Copy] - Copy text to clipboard
+    [📥 Download] - Download as text file
+
+QUICK TEMPLATES:
+----------------
+Four template cards for one-click report generation:
+    ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+    │     📊       │  │     💰       │  │     📈       │  │     📋       │
+    │   Market     │  │    Price     │  │    Trend     │  │  Executive   │
+    │   Summary    │  │   Analysis   │  │   Forecast   │  │    Brief     │
+    └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
+    
+Click any card to instantly generate that report type.
+
+
+================================================================================
+                         SECTION 8: API DOCS (🔌)
+================================================================================
+
+Technical documentation for developers.
+
+AVAILABLE ENDPOINTS:
+--------------------
+Lists all API endpoints with descriptions:
+
+    ┌────────────────────────────────────────────────────────────────────────┐
+    │  GET   /api/status                                            [Test]  │
+    │        Get system status and health check                              │
+    ├────────────────────────────────────────────────────────────────────────┤
+    │  GET   /api/statistics                                        [Test]  │
+    │        Get overall statistics and product analytics                    │
+    ├────────────────────────────────────────────────────────────────────────┤
+    │  GET   /api/predictions                                       [Test]  │
+    │        Get AI price predictions for all products                       │
+    └────────────────────────────────────────────────────────────────────────┘
+
+TEST BUTTON:
+------------
+Click [Test] next to any endpoint to see the live API response.
+
+The JSON response appears in a code block below:
+    ┌────────────────────────────────────────────────────────────────────────┐
+    │ API Response                                                    [✕]   │
+    ├────────────────────────────────────────────────────────────────────────┤
+    │ {                                                                      │
+    │   "status": "running",                                                 │
+    │   "modelsLoaded": true,                                                │
+    │   "dataRecords": 900,                                                  │
+    │   "trainedProducts": 6                                                 │
+    │ }                                                                      │
+    └────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                         TIPS & TRICKS
+================================================================================
+
+1. REFRESH DATA
+   Click the "↻ Refresh" button in the header to reload all data.
+
+2. RESPONSIVE DESIGN
+   The portal works on mobile devices too! The sidebar becomes a hamburger
+   menu (☰) on smaller screens.
+
+3. CHART INTERACTIONS
+   - Hover over charts to see exact values
+   - Click legend items to show/hide data series
+
+4. KEYBOARD SHORTCUTS
+   None built-in, but use browser shortcuts:
+   - Ctrl+R to refresh
+   - Ctrl+F to search within page
+
+5. BOOKMARK IT
+   Add http://localhost:9091 to your browser bookmarks for quick access.
+
+
+================================================================================
+                         TROUBLESHOOTING
+================================================================================
+
+PROBLEM: Page shows "Loading..." forever
+SOLUTION: Make sure the server is running. Check the terminal.
+
+PROBLEM: Charts are empty
+SOLUTION: Click Refresh button. If still empty, restart the server.
+
+PROBLEM: Can't access localhost:9091
+SOLUTION: 
+    - Check if server is running
+    - Try a different port (http://localhost:9090 or :8080)
+    - Check if firewall is blocking
+
+PROBLEM: API test shows error
+SOLUTION: The server might have restarted. Refresh the page.
+
+
+================================================================================
+                      END OF DOCUMENT 5
+              Next: 06_API_REFERENCE.txt
+================================================================================
+

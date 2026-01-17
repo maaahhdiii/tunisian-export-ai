@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tunisia Export Data Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .date-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            margin-top: 15px;
+            display: none;
+        }
+
+        .download-btn.active {
+            display: block;
+        }
+
+        .download-btn:hover {
+            box-shadow: 0 10px 25px rgba(17, 153, 142, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .results-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            border-radius: 10px;
+            padding: 15px;
+            color: #c33;
+            margin-top: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-card .label {
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* Autocomplete Dropdown */
+        .autocomplete-container {
+            position: relative;
+        }
+
+        .autocomplete-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .autocomplete-dropdown.active {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.selected {
+            background: #f8f9ff;
+        }
+
+        .autocomplete-item strong {
+            color: #667eea;
+        }
+
+        .autocomplete-confidence {
+            float: right;
+            color: #999;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Tunisia Export Data Search</h1>
+            <p>Real-time data from FAOSTAT & UN Comtrade</p>
+        </div>
+
+        <div class="search-card">
+            <form id="searchForm">
+                <div class="form-group autocomplete-container">
+                    <label for="product">Search Product:</label>
+                    <input type="text" id="product" placeholder="Start typing... AI will suggest!" required
+                        autocomplete="off">
+                    <div id="autocomplete" class="autocomplete-dropdown"></div>
+                    <p style="font-size: 14px; color: #666; margin-top: 5px;">
+                        💡 Tip: Use the autocomplete dropdown to select the exact product name
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label>Date Range:</label>
+                    <div class="date-range">
+                        <div>
+                            <label for="startYear">From Year:</label>
+                            <input type="number" id="startYear" min="1999" max="2024" value="2018" required>
+                        </div>
+                        <div>
+                            <label for="endYear">To Year:</label>
+                            <input type="number" id="endYear" min="1999" max="2024" value="2022" required>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="searchBtn">Search Export Data</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px; color: #667eea;">Fetching data from APIs...</p>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <!-- FAOSTAT Results -->
+            <div class="results-card">
+                <h2>📊 FAOSTAT Data</h2>
+                <div class="stats" id="faoStats"></div>
+                <div id="faoData"></div>
+            </div>
+
+            <!-- Comtrade Results -->
+            <div class="results-card">
+                <h2>🌐 UN Comtrade Data</h2>
+                <div class="stats" id="comtradeStats"></div>
+                <div id="comtradeData"></div>
+            </div>
+
+            <!-- Download Button -->
+            <button class="download-btn" id="downloadBtn">📥 Download Results as CSV</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let currentResults = null;
+        let selectedSuggestionIndex = -1;
+
+        // Autocomplete functionality
+        const productInput = document.getElementById('product');
+        const autocompleteDropdown = document.getElementById('autocomplete');
+
+        productInput.addEventListener('input', async (e) => {
+            const query = e.target.value.trim();
+
+            if (query.length < 1) {
+                autocompleteDropdown.classList.remove('active');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/suggest?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                console.log('Autocomplete response:', data); // Debug log
+
+                if (data.suggestions && data.suggestions.length > 0) {
+                    displaySuggestions(data.suggestions);
+                } else {
+                    autocompleteDropdown.classList.remove('active');
+                }
+            } catch (error) {
+                console.error('Autocomplete error:', error);
+            }
+        });
+
+        function displaySuggestions(suggestions) {
+            autocompleteDropdown.innerHTML = '';
+            selectedSuggestionIndex = -1;
+
+            suggestions.forEach((suggestion, index) => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                item.innerHTML = `
+                    <strong>${suggestion.product.charAt(0).toUpperCase() + suggestion.product.slice(1)}</strong>
+                    <span class="autocomplete-confidence">${(suggestion.confidence * 100).toFixed(0)}%</span>
+                `;
+
+                item.addEventListener('click', () => {
+                    productInput.value = suggestion.product;
+                    autocompleteDropdown.classList.remove('active');
+                });
+
+                autocompleteDropdown.appendChild(item);
+            });
+
+            autocompleteDropdown.classList.add('active');
+        }
+
+        // Keyboard navigation for autocomplete
+        productInput.addEventListener('keydown', (e) => {
+            const items = autocompleteDropdown.querySelectorAll('.autocomplete-item');
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedSuggestionIndex = Math.min(selectedSuggestionIndex + 1, items.length - 1);
+                updateSelection(items);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedSuggestionIndex = Math.max(selectedSuggestionIndex - 1, -1);
+                updateSelection(items);
+            } else if (e.key === 'Enter' && selectedSuggestionIndex >= 0) {
+                e.preventDefault();
+                items[selectedSuggestionIndex].click();
+            } else if (e.key === 'Escape') {
+                autocompleteDropdown.classList.remove('active');
+            }
+        });
+
+        function updateSelection(items) {
+            items.forEach((item, index) => {
+                item.classList.toggle('selected', index === selectedSuggestionIndex);
+            });
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.autocomplete-container')) {
+                autocompleteDropdown.classList.remove('active');
+            }
+        });
+
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const product = document.getElementById('product').value;
+            const startYear = parseInt(document.getElementById('startYear').value);
+            const endYear = parseInt(document.getElementById('endYear').value);
+
+            if (startYear > endYear) {
+                alert('Start year must be before end year!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('searchBtn').disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/search`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ product, start_year: startYear, end_year: endYear })
+                });
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                alert('Error fetching data: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('searchBtn').disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            // Store results for CSV export
+            currentResults = data;
+
+            // Clear previous results
+            document.getElementById('results').innerHTML = `
+                <div class="results-card">
+                    <h2>📊 FAOSTAT Data</h2>
+                    <div class="stats" id="faoStats"></div>
+                    <div id="faoData"></div>
+                </div>
+                <div class="results-card">
+                    <h2>🌐 UN Comtrade Data</h2>
+                    <div class="stats" id="comtradeStats"></div>
+                    <div id="comtradeData"></div>
+                </div>
+                <button class="download-btn" id="downloadBtn">📥 Download Results as CSV</button>
+            `;
+
+            // Display FAOSTAT data
+            const faoData = data.faostat_data || [];
+            displayFAOSTAT(faoData);
+
+            // Display Comtrade data
+            const comtradeData = data.comtrade_data || [];
+            displayComtrade(comtradeData);
+
+            document.getElementById('results').classList.add('active');
+
+            // Show download button if we have data
+            if (faoData.length > 0 || comtradeData.length > 0) {
+                document.getElementById('downloadBtn').classList.add('active');
+            }
+
+            // Re-attach download listener
+            document.getElementById('downloadBtn').addEventListener('click', downloadCSV);
+        }
+
+        function displayFAOSTAT(data) {
+            const container = document.getElementById('faoData');
+            const statsContainer = document.getElementById('faoStats');
+
+            if (data.length === 0) {
+                container.innerHTML = '<div class="empty-state">No FAOSTAT data found for this period</div>';
+                statsContainer.innerHTML = '';
+                return;
+            }
+
+            // Calculate stats
+            const totalValue = data.reduce((sum, item) => sum + item.value, 0);
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="number">${data.length}</div>
+                    <div class="label">Records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">${totalValue.toFixed(0)}</div>
+                    <div class="label">Total Value</div>
+                </div>
+            `;
+
+            // Create table
+            let html = '<table><thead><tr><th>Year</th><th>Item</th><th>Value</th><th>Unit</th></tr></thead><tbody>';
+            data.forEach(item => {
+                html += `<tr>
+                    <td>${item.year}</td>
+                    <td>${item.item}</td>
+                    <td>${item.value.toFixed(2)}</td>
+                    <td>${item.unit}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function displayComtrade(data) {
+            const container = document.getElementById('comtradeData');
+            const statsContainer = document.getElementById('comtradeStats');
+
+            if (data.length === 0) {
+                container.innerHTML = '<div class="empty-state">No Comtrade data found for this period</div>';
+                statsContainer.innerHTML = '';
+                return;
+            }
+
+            // Calculate stats
+            const totalValue = data.reduce((sum, item) => sum + item.value_usd, 0);
+            const totalQty = data.reduce((sum, item) => sum + item.quantity_kg, 0);
+
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="number">${data.length}</div>
+                    <div class="label">Records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">$${(totalValue / 1000000).toFixed(1)}M</div>
+                    <div class="label">Total Value USD</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">${(totalQty / 1000000).toFixed(1)}M</div>
+                    <div class="label">Total Kg</div>
+                </div>
+            `;
+
+            // Create table
+            let html = '<table><thead><tr><th>Year</th><th>Value (USD)</th><th>Quantity (kg)</th><th>Partner</th></tr></thead><tbody>';
+            data.forEach(item => {
+                html += `<tr>
+                    <td>${item.year}</td>
+                    <td>$${item.value_usd.toLocaleString()}</td>
+                    <td>${item.quantity_kg.toLocaleString()}</td>
+                    <td>${item.partner}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // CSV Download functionality
+        function downloadCSV() {
+            if (!currentResults) return;
+
+            const product = document.getElementById('product').value;
+            const startYear = document.getElementById('startYear').value;
+            const endYear = document.getElementById('endYear').value;
+
+            // Combine all data
+            let csvContent = '';
+
+            // Add FAOSTAT data
+            if (currentResults.faostat_data && currentResults.faostat_data.length > 0) {
+                csvContent += 'Source,Year,Item,Value,Unit\n';
+                currentResults.faostat_data.forEach(item => {
+                    csvContent += `FAOSTAT,${item.year},"${item.item}",${item.value},${item.unit}\n`;
+                });
+                csvContent += '\n';
+            }
+
+            // Add Comtrade data
+            if (currentResults.comtrade_data && currentResults.comtrade_data.length > 0) {
+                csvContent += 'Source,Year,Value USD,Quantity kg,Partner\n';
+                currentResults.comtrade_data.forEach(item => {
+                    csvContent += `UN_Comtrade,${item.year},${item.value_usd},${item.quantity_kg},"${item.partner}"\n`;
+                });
+            }
+
+            // Create download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `tunisia_${product.replace(' ', '_')}_${startYear}-${endYear}.csv`);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        document.getElementById('downloadBtn').addEventListener('click', downloadCSV);
+    </script>
+</body>
+
+</html>

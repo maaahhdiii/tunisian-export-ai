@@ -1,0 +1,1709 @@
+               Sesame University
+
+
+
+
+Object-Oriented Programming Exam
+            Statement
+  AI-Powered Tunisian Economic Intelligence System
+      Using Java Core and Modern AI/LLM Libraries
+
+
+
+
+                    Prepared by:
+                   Chaouki Bayoudhi
+
+
+
+
+                Academic Year 2025-2026
+
+                   December 14, 2025
+                                                                               Chaouki Bayoudhi
+
+
+Project Title
+Tunisian Agricultural Export Price Prediction and Market Intelligence System using
+AI
+
+
+Project Context and Motivation
+Tunisia’s economy heavily relies on agricultural exports, particularly olive oil, dates, citrus fruits,
+and other Mediterranean products. The agricultural sector faces significant challenges in price
+volatility, market forecasting, and export strategy optimization. Traditional economic models
+struggle to capture complex patterns in global commodity markets, seasonal variations, climate
+impacts, and international trade dynamics.
+    Modern Artificial Intelligence and Large Language Models (LLMs) offer unprecedented capa-
+bilities for analyzing economic data, predicting market trends, and generating intelligent insights.
+This project aims to build a comprehensive Java-based system that leverages cutting-edge AI li-
+braries to address real Tunisian economic challenges through intelligent price prediction, market
+analysis, and automated report generation.
+    Why is this important for Tunisia?
+
+• Agricultural exports represent a significant portion of Tunisia’s GDP and foreign exchange
+  earnings
+
+• Price volatility affects farmers’ income and national export revenues
+
+• Accurate forecasting helps optimize export timing and pricing strategies
+
+• AI-powered market intelligence can provide competitive advantages in international markets
+
+• Automated analysis reduces manual effort and enables data-driven decision making
+
+
+Project Objectives
+The main objectives of this project are:
+
+• Design and implement a comprehensive Java application using Object-Oriented Programming
+  principles
+
+• Apply modern Java features: records, enumerations, annotations, interfaces, functional inter-
+  faces
+
+• Integrate multiple AI/ML libraries: Deep Java Library (DJL), ONNX Runtime, TensorFlow
+  Java, LangChain4j
+
+• Build predictive models for agricultural export price forecasting
+
+• Implement LLM integration for automated market intelligence report generation
+
+• Demonstrate proper use of inheritance, polymorphism, encapsulation, and abstraction
+
+• Apply Lombok for code simplification and best practices
+
+• Implement robust exception handling and error management
+
+• Create a well-structured, maintainable codebase using Java packages
+
+
+
+
+                                                  1
+                                                                           Chaouki Bayoudhi
+
+
+Problem Statement
+Given historical data on Tunisian agricultural export prices, market indicators, and economic
+factors, build a Java application that:
+
+1. Predicts future export prices using machine learning models (DJL, TensorFlow Java, or
+   ONNX Runtime)
+
+2. Analyzes market trends and generates insights using statistical methods
+
+3. Produces automated market intelligence reports using LLM integration (LangChain4j, GPT-
+   J, or local models via Ollama/JLama)
+
+4. Provides a clean, object-oriented architecture that demonstrates mastery of Java Core con-
+   cepts
+
+5. Handles data processing, model inference, and report generation in a modular, extensible way
+
+   What does this mean in simple terms?
+
+• You will work with historical data about Tunisian agricultural exports (prices, volumes, dates,
+  product types)
+
+• Your Java application will use AI models to predict future prices
+
+• The system will automatically generate market analysis reports using language models
+
+• You must structure your code using proper OOP principles: classes, interfaces, inheritance,
+  etc.
+
+• The application should be well-organized into packages and handle errors gracefully
+
+
+Technical Requirements
+Java Core Requirements
+• Java Version: Java 21 or higher (LTS recommended)
+
+• Build Tool: Maven (no other frameworks allowed)
+
+• Packages: Organize code into logical packages (e.g., tn.isg.economics.model, tn.isg.economics.ai,
+  tn.isg.economics.service)
+
+• Classes: Implement multiple classes demonstrating encapsulation, constructors, methods,
+  static members
+
+• Records: Use Java records for immutable data transfer objects (DTOs)
+
+• Enumerations: Define enums for product types, market indicators, prediction status, etc.
+
+• Annotations: Create custom annotations and use standard Java annotations (@Override,
+  @Deprecated, etc.)
+
+• Interfaces: Design interfaces for service contracts, data access, model providers
+
+• Functional Interfaces: Use and create functional interfaces (Predicate, Function, Consumer,
+  Supplier, custom ones)
+
+• Inheritance: Demonstrate class inheritance, method overriding, abstract classes
+
+                                               2
+                                                                            Chaouki Bayoudhi
+
+
+• Java Collections Framework (JCF): Use Java Collections extensively throughout the
+  application:
+
+    – List (ArrayList, LinkedList) for ordered collections of data
+    – Set (HashSet, TreeSet) for unique element collections
+    – Map (HashMap, TreeMap) for key-value pair storage
+    – Queue and Deque for queue-based data structures
+    – Stream API operations on collections (filter, map, reduce, collect)
+    – Proper use of iterators and enhanced for-loops
+    – Collection utility methods from java.util.Collections
+
+• Lombok: Use Lombok annotations (@Data, @Builder, @Getter, @Setter, @AllArgsConstructor,
+  etc.)
+
+• Exceptions: Implement custom exception classes and proper exception handling
+
+AI/ML Library Requirements
+You must integrate at least two of the following AI/ML libraries:
+
+1. Deep Java Library (DJL): For building and running deep learning models
+
+     • Use DJL for price prediction models (LSTM, GRU, or feedforward networks)
+     • Load pre-trained models or train simple models
+     • Perform inference on time-series data
+
+2. ONNX Runtime Java API: For running ONNX models
+
+     • Load pre-trained ONNX models for price prediction
+     • Perform inference on export data
+     • Handle model input/output tensors
+
+3. TensorFlow Java: For TensorFlow model integration
+
+     • Load SavedModel or TensorFlow Lite models
+     • Perform predictions using TensorFlow Java API
+     • Handle tensor operations
+
+4. LangChain4j: For LLM integration and chain-based AI workflows
+
+     • Integrate with OpenAI, Anthropic, or local models (Ollama, JLama)
+     • Create chains for market analysis report generation
+     • Implement prompt templates and response processing
+
+5. GPT-J & GPT-NeoX: For local LLM inference (optional, advanced)
+
+     • Integrate local language models for report generation
+     • Use Java bindings for GPT-J/GPT-NeoX
+     • Generate market intelligence summaries
+
+
+
+
+                                               3
+                                                                          Chaouki Bayoudhi
+
+
+Dashboard Requirements
+Students must implement a comprehensive dashboard application that displays statistics and
+provides interactive functionalities. The dashboard can be implemented using one of the follow-
+ing approaches (Java Core only, no frameworks):
+
+1. Java Swing GUI: Desktop application using Swing components
+
+2. JavaFX GUI: Modern desktop application using JavaFX (included in Java SDK)
+
+3. Simple Web Dashboard: Using Java HTTP Server (com.sun.net.httpserver) or basic
+   servlets
+
+4. Console Dashboard: Text-based interface with ASCII charts and formatted output
+
+   Required Dashboard Features:
+
+1. Statistics Display:
+
+     • Real-time price prediction statistics (average, min, max, standard deviation)
+     • Product-wise export volume and revenue statistics
+     • Market trend analysis with time-series visualization
+     • Model performance metrics (accuracy, confidence scores, prediction counts)
+     • Country-wise export distribution statistics
+     • Monthly/quarterly export trends and comparisons
+
+2. Complex Functionality 1: Interactive Data Filtering and Analysis
+
+     • Implement dynamic filtering by product type, date range, destination country
+     • Real-time data aggregation and statistical calculations
+     • Multi-criteria search and filtering using functional interfaces
+     • Export filtered data to CSV/JSON format
+     • Save and load filter presets
+
+3. Complex Functionality 2: Advanced Visualization and Charting
+
+     • Create custom chart components (bar charts, line charts, pie charts) using Java Graph-
+       ics2D or JavaFX Canvas
+     • Interactive chart zooming and panning capabilities
+     • Time-series visualization with multiple data series overlay
+     • Comparative analysis charts (product comparison, country comparison)
+     • Export charts as images (PNG/JPEG)
+
+4. Complex Functionality 3: Predictive Analytics Dashboard
+
+     • Real-time price prediction interface with input forms
+     • Batch prediction processing with progress indicators
+     • Prediction history tracking and comparison
+     • Confidence interval visualization
+     • What-if scenario analysis (simulate different market conditions)
+
+5. Complex Functionality 4: Report Generation and Export System
+
+                                               4
+                                                                      Chaouki Bayoudhi
+
+
+     • Generate comprehensive market intelligence reports using LLM integration
+     • Customizable report templates with dynamic content insertion
+     • Export reports in multiple formats (PDF using libraries like iText, HTML, Markdown)
+     • Scheduled report generation with background task execution
+     • Report history management and versioning
+
+   Dashboard Architecture Requirements:
+
+• Implement Model-View-Controller (MVC) or Model-View-Presenter (MVP) pattern
+
+• Use Observer pattern for real-time data updates
+
+• Implement Strategy pattern for different visualization types
+
+• Use Factory pattern for creating different chart components
+
+• Apply Command pattern for undo/redo functionality in data manipulation
+
+• Implement proper separation of concerns with dedicated packages:
+
+    – tn.isg.economics.dashboard.view - UI components
+    – tn.isg.economics.dashboard.controller - Business logic and event handling
+    – tn.isg.economics.dashboard.model - Data models for dashboard
+    – tn.isg.economics.dashboard.util - Utility classes for charts, formatting
+
+
+Step-by-Step Implementation Guide
+Step 1: Project Setup and Maven Configuration
+1. Create a new Maven project:
+
+  mvn archetype:generate -DgroupId=tn.isg.economics
+    -DartifactId=tunisian-export-ai
+    -DarchetypeArtifactId=maven-archetype-quickstart
+    -DinteractiveMode=false
+
+2. Configure pom.xml with required dependencies:
+
+     • Java 21+ compiler configuration
+     • DJL dependencies (djl-api, djl-pytorch, or djl-tensorflow)
+     • ONNX Runtime Java (onnxruntime)
+     • TensorFlow Java (tensorflow-core-platform, tensorflow-framework)
+     • LangChain4j dependencies (langchain4j, langchain4j-open-ai, langchain4j-ollama)
+     • Lombok (lombok)
+     • Jackson for JSON processing (jackson-databind)
+     • JUnit 5 for testing (junit-jupiter)
+     • SLF4J for logging (slf4j-api, slf4j-simple)
+
+3. Create package structure:
+
+
+
+                                                5
+                                                                                    Chaouki Bayoudhi
+
+
+     tn.isg.economics/
+       |-- model/                 (domain models, records, enums)
+       |-- ai/                    (AI/ML integration classes)
+       |-- service/               (business logic, interfaces)
+       |-- repository/            (data access, interfaces)
+       |-- exception/             (custom exceptions)
+       |-- annotation/            (custom annotations)
+       |-- util/                  (utility classes)
+       `-- Main.java              (entry point)
+
+Step 2: Define Domain Models using Records and Enumerations
+1. Create enumeration for product types:
+1    package tn . isg . economics . model ;
+2
+3    public enum ProductType {
+4        OLIVE_OIL ("Huile d’olive" ) ,
+5        DATES ("Dattes" ) ,
+6        CITRUS_FRUITS ("Agrumes" ) ,
+7        WHEAT ("Blé" ) ,
+8        TOMATOES ("Tomates" ) ,
+9        PEPPERS ("Piments" ) ;
+10
+11        private final String frenchName ;
+12
+13        ProductType ( String frenchName ) {
+14            this . frenchName = frenchName ;
+15        }
+16
+17        public String getFrenchName () {
+18            return frenchName ;
+19        }
+20   }
+
+
+2. Create enumeration for market indicators:
+1    package tn . isg . economics . model ;
+2
+3    public enum MarketIndicator {
+4        STABLE , VOLATILE , RISING , FALLING , UNPREDICTABLE
+5    }
+
+
+3. Create record for export data:
+1    package tn . isg . economics . model ;
+2
+3    import java . time . LocalDate ;
+4
+5    public record ExportData (
+6        LocalDate date ,
+7        ProductType productType ,
+8        double pricePerTon ,
+9        double volume ,
+10       String destinationCountry ,
+11       MarketIndicator indicator
+12   ) {
+13       public ExportData {
+14           if ( pricePerTon < 0) {
+15                throw new I l l eg a l Ar g u me n t Ex c e pt i o n ( " Price cannot be negative " ) ;
+
+
+                                                      6
+                                                                                     Chaouki Bayoudhi
+
+
+16             }
+17             if ( volume < 0) {
+18                  throw new I l l eg a l Ar g u me n t Ex c e pt i o n ( " Volume cannot be negative " ) ;
+19             }
+20       }
+21   }
+
+
+4. Create record for prediction results:
+1    package tn . isg . economics . model ;
+2
+3    import java . time . LocalDate ;
+4
+5    public record PricePrediction (
+6         LocalDate predictionDate ,
+7         ProductType productType ,
+8         double predictedPrice ,
+9         double confidence ,
+10        String modelName ,
+11        PredictionStatus status
+12   ) {}
+13
+14   public enum PredictionStatus {
+15       PENDING , COMPLETED , FAILED , LOW_CONFIDENCE
+16   }
+
+
+
+Step 3: Create Custom Annotations
+1. Create annotation for model validation:
+1    package tn . isg . economics . annotation ;
+2
+3    import   java . lang . annotation . ElementType ;
+4    import   java . lang . annotation . Retention ;
+5    import   java . lang . annotation . RetentionPolicy ;
+6    import   java . lang . annotation . Target ;
+7
+8    @Target ( ElementType . METHOD )
+9    @Retention ( RetentionPolicy . RUNTIME )
+10   public @interface ModelValidation {
+11       double minConfidence () default 0.5;
+12       String description () default " " ;
+13   }
+
+
+2. Create annotation for AI service:
+1    package tn . isg . economics . annotation ;
+2
+3    import   java . lang . annotation . ElementType ;
+4    import   java . lang . annotation . Retention ;
+5    import   java . lang . annotation . RetentionPolicy ;
+6    import   java . lang . annotation . Target ;
+7
+8    @Target ( ElementType . TYPE )
+9    @Retention ( RetentionPolicy . RUNTIME )
+10   public @interface AIService {
+11       String provider () ;
+12       String version () default " 1.0 " ;
+13   }
+
+
+
+
+                                                      7
+                                                                          Chaouki Bayoudhi
+
+
+Step 4: Design Interfaces and Functional Interfaces
+1. Create interface for prediction service:
+1    package tn . isg . economics . service ;
+2
+3    import tn . isg . economics . model . ExportData ;
+4    import tn . isg . economics . model . PricePrediction ;
+5    import java . util . List ;
+6
+7    public interface PredictionService {
+8        PricePrediction predictPrice ( ExportData input ) ;
+9        List < PricePrediction > predictBatch ( List < ExportData > inputs ) ;
+10       double getModelAccuracy () ;
+11   }
+
+
+2. Create functional interface for data transformation:
+1    package tn . isg . economics . service ;
+2
+3    @ F u n c t i onalInterface
+4    public interface DataTransformer <T , R > {
+5            R transform ( T input ) ;
+6
+7        default DataTransformer <T , R > andThen ( DataTransformer <R , R > after ) {
+8            return ( T t ) -> after . transform ( transform ( t ) ) ;
+9        }
+10   }
+
+
+3. Create interface for report generator:
+1    package tn . isg . economics . service ;
+2
+3    import tn . isg . economics . model . PricePrediction ;
+4    import java . util . List ;
+5
+6    public interface ReportGenerator {
+7        String generateMarketReport ( List < PricePrediction > predictions ) ;
+8        String ge nerat eSumma ryRep ort ( List < PricePrediction > predictions ) ;
+9    }
+
+
+
+Step 5: Implement AI Service Classes with Inheritance
+1. Create abstract base class for AI models:
+1    package tn . isg . economics . ai ;
+2
+3    import   tn . isg . economics . annotation . AIService ;
+4    import   tn . isg . economics . model . ExportData ;
+5    import   tn . isg . economics . model . PricePrediction ;
+6    import   tn . isg . economics . service . PredictionService ;
+7    import   tn . isg . economics . exception . ModelException ;
+8    import   java . util . List ;
+9    import   java . util . logging . Logger ;
+10
+11   @AIService ( provider = " Base " , version = " 1.0 " )
+12   public abstract class BaseAIModel implements PredictionService {
+13       protected static final Logger logger =
+14           Logger . getLogger ( BaseAIModel . class . getName () ) ;
+15       protected String modelName ;
+16       protected boolean isLoaded = false ;
+17
+
+
+
+
+                                                  8
+                                                                                     Chaouki Bayoudhi
+
+
+18       public BaseAIModel ( String modelName ) {
+19           this . modelName = modelName ;
+20       }
+21
+22        public abstract void loadModel () throws ModelException ;
+23
+24        public abstract void unloadModel () ;
+25
+26       protected void validateInput ( ExportData input ) {
+27           if ( input == null ) {
+28                throw new I l l eg a l Ar g u me n t Ex c e pt i o n ( " Input cannot be null " ) ;
+29           }
+30           if (! isLoaded ) {
+31                throw new Ille galSta teExc eption ( " Model not loaded " ) ;
+32           }
+33       }
+34
+35       @Override
+36       public double getModelAccuracy () {
+37           // Default implementation , can be overridden
+38           return 0.75;
+39       }
+40   }
+
+
+2. Implement DJL-based prediction service:
+1    package tn . isg . economics . ai ;
+2
+3    import   ai . djl . Model ;
+4    import   ai . djl . ModelException ;
+5    import   ai . djl . inference . Predictor ;
+6    import   ai . djl . repository . zoo . ModelZoo ;
+7    import   ai . djl . repository . zoo . ZooModel ;
+8    import   ai . djl . translate . TranslateException ;
+9    import   tn . isg . economics . annotation . AIService ;
+10   import   tn . isg . economics . model . ExportData ;
+11   import   tn . isg . economics . model . PricePrediction ;
+12   import   tn . isg . economics . model . PredictionStatus ;
+13   import   tn . isg . economics . exception . ModelException ;
+14   import   java . time . LocalDate ;
+15   import   java . util . List ;
+16
+17   @AIService ( provider = " DJL " , version = " 0.20.0 " )
+18   public class DJLPredictionService extends BaseAIModel {
+19       private ZooModel <? , ? > model ;
+20       private Predictor <? , ? > predictor ;
+21
+22       public DJLPredictionService () {
+23           super ( " DJL - Price - Predictor " ) ;
+24       }
+25
+26       @Override
+27       public void loadModel () throws ModelException {
+28           try {
+29               // Load model from DJL model zoo or local path
+30               model = ModelZoo . loadModel ( " price - prediction - model " ) ;
+31               predictor = model . newPredictor () ;
+32               isLoaded = true ;
+33               logger . info ( " DJL model loaded successfully " ) ;
+34           } catch ( Exception e ) {
+35               throw new ModelException ( " Failed to load DJL model " , e ) ;
+36           }
+37       }
+
+
+                                                       9
+                                                                            Chaouki Bayoudhi
+
+
+38
+39        @Override
+40        public PricePrediction predictPrice ( ExportData input ) {
+41            validateInput ( input ) ;
+42            try {
+43                // Prepare input for model
+44                // Perform prediction
+45                double predictedPrice = 0.0; // Replace with actual prediction
+46                double confidence = 0.85;
+47
+48                 return new PricePrediction (
+49                     LocalDate . now () . plusDays (30) ,
+50                     input . productType () ,
+51                     predictedPrice ,
+52                     confidence ,
+53                     modelName ,
+54                     PredictionStatus . COMPLETED
+55                 );
+56             } catch ( Exception e ) {
+57                 logger . severe ( " Prediction failed : " + e . getMessage () ) ;
+58                 return new PricePrediction (
+59                     LocalDate . now () ,
+60                     input . productType () ,
+61                     0.0 ,
+62                     0.0 ,
+63                     modelName ,
+64                     PredictionStatus . FAILED
+65                 );
+66             }
+67       }
+68
+69       @Override
+70       public List < PricePrediction > predictBatch ( List < ExportData > inputs ) {
+71           return inputs . stream ()
+72               . map ( this :: predictPrice )
+73               . toList () ;
+74       }
+75
+76       @Override
+77       public void unloadModel () {
+78           if ( predictor != null ) {
+79                predictor . close () ;
+80           }
+81           if ( model != null ) {
+82                model . close () ;
+83           }
+84           isLoaded = false ;
+85       }
+86   }
+
+
+3. Implement ONNX Runtime service:
+1    package tn . isg . economics . ai ;
+2
+3    import   ai . onnxruntime .*;
+4    import   tn . isg . economics . annotation . AIService ;
+5    import   tn . isg . economics . model . ExportData ;
+6    import   tn . isg . economics . model . PricePrediction ;
+7    import   tn . isg . economics . model . PredictionStatus ;
+8    import   tn . isg . economics . exception . ModelException ;
+9    import   java . time . LocalDate ;
+10   import   java . util . List ;
+11   import   java . util . Map ;
+
+
+                                                 10
+                                                                          Chaouki Bayoudhi
+
+
+12
+13   @AIService ( provider = " ONNX Runtime " , version = " 1.16.0 " )
+14   public class ONNXRuntimeService extends BaseAIModel {
+15       private OrtEnvironment env ;
+16       private OrtSession session ;
+17
+18       public ONNXRuntimeService () {
+19           super ( " ONNX - Price - Predictor " ) ;
+20       }
+21
+22       @Override
+23       public void loadModel () throws ModelException {
+24           try {
+25               env = OrtEnvironment . getEnvironment () ;
+26               OrtSession . SessionOptions opts = new OrtSession . SessionOptions () ;
+27               session = env . createSession ( " model . onnx " , opts ) ;
+28               isLoaded = true ;
+29               logger . info ( " ONNX model loaded successfully " ) ;
+30           } catch ( Exception e ) {
+31               throw new ModelException ( " Failed to load ONNX model " , e ) ;
+32           }
+33       }
+34
+35       @Override
+36       public PricePrediction predictPrice ( ExportData input ) {
+37           validateInput ( input ) ;
+38           try {
+39               // Prepare ONNX tensor input
+40               // Run inference
+41               double predictedPrice = 0.0; // Replace with actual prediction
+42
+43                return new PricePrediction (
+44                    LocalDate . now () . plusDays (30) ,
+45                    input . productType () ,
+46                    predictedPrice ,
+47                    0.80 ,
+48                    modelName ,
+49                    PredictionStatus . COMPLETED
+50                );
+51            } catch ( Exception e ) {
+52                logger . severe ( " ONNX prediction failed : " + e . getMessage () ) ;
+53                return new PricePrediction (
+54                    LocalDate . now () ,
+55                    input . productType () ,
+56                    0.0 ,
+57                    0.0 ,
+58                    modelName ,
+59                    PredictionStatus . FAILED
+60                );
+61            }
+62       }
+63
+64       @Override
+65       public List < PricePrediction > predictBatch ( List < ExportData > inputs ) {
+66           return inputs . stream ()
+67               . map ( this :: predictPrice )
+68               . toList () ;
+69       }
+70
+71       @Override
+72       public void unloadModel () {
+73           if ( session != null ) {
+74                try {
+
+
+
+                                                   11
+                                                                            Chaouki Bayoudhi
+
+
+75                       session . close () ;
+76                  } catch ( Exception e ) {
+77                       logger . warning ( " Error closing ONNX session : " +
+         e . getMessage () ) ;
+78                  }
+79             }
+80              isLoaded = false ;
+81        }
+82   }
+
+
+
+Step 6: Implement LLM Integration with LangChain4j
+1. Create LLM service for report generation:
+1    package tn . isg . economics . ai ;
+2
+3    import   dev . langchain4j . model . chat . ChatLanguageModel ;
+4    import   dev . langchain4j . model . ollama . OllamaChatModel ;
+5    import   dev . langchain4j . model . openai . OpenAiChatModel ;
+6    import   tn . isg . economics . model . PricePrediction ;
+7    import   tn . isg . economics . service . ReportGenerator ;
+8    import   java . util . List ;
+9    import   java . util . stream . Collectors ;
+10
+11   public class LLMReportService implements ReportGenerator {
+12       private ChatLanguageModel chatModel ;
+13
+14       public LLMReportService ( boolean useLocalModel ) {
+15           if ( useLocalModel ) {
+16                // Use Ollama for local LLM
+17                chatModel = OllamaChatModel . builder ()
+18                    . baseUrl ( " http :// localhost :11434 " )
+19                    . modelName ( " llama2 " )
+20                    . build () ;
+21           } else {
+22                // Use OpenAI ( requires API key )
+23                chatModel = OpenAiChatModel . builder ()
+24                    . apiKey ( System . getenv ( " OPENAI_API_KEY " ) )
+25                    . modelName ( " gpt -3.5 - turbo " )
+26                    . build () ;
+27           }
+28       }
+29
+30        @Override
+31        public String generateMarketReport ( List < PricePrediction > predictions ) {
+32            String dataSummary = predictions . stream ()
+33                . map ( p -> String . format (
+34                      " Product : %s , Predicted Price : %.2 f , Confidence : %.2 f %% " ,
+35                      p . productType () . getFrenchName () ,
+36                      p . predictedPrice () ,
+37                      p . confidence () * 100
+38                ))
+39                . collect ( Collectors . joining ( " \ n " ) ) ;
+40
+41           // French prompt for market analysis report
+42            String prompt = String . format (
+43                " Analyze the following price predictions for Tunisian
+         agricultural " +
+44                " exports and generate an intelligent market report :\ n \ n % s \ n \ n " +
+45                " Provide a detailed analysis including :\ n " +
+46                " 1. General market trends \ n " +
+47                " 2. Strategic recommendations \ n " +
+
+
+
+                                                 12
+                                                                            Chaouki Bayoudhi
+
+
+48                   " 3. Identified risks \ n " +
+49                   " 4. Export opportunities " ,
+50                   dataSummary
+51              );
+52
+53              return chatModel . generate ( prompt ) ;
+54        }
+55
+56        @Override
+57        public String gene rateSu mmaryR eport ( List < PricePrediction > predictions ) {
+58            // French prompt translation : " Generate an executive summary in 3 -4
+59            // sentences of price predictions for Tunisian agricultural exports ."
+60            String prompt = " Generate an executive summary in 3 -4 sentences of "
+         +
+61                " price predictions for Tunisian agricultural exports . " ;
+62
+63              return chatModel . generate ( prompt ) ;
+64        }
+65   }
+
+
+
+Step 7: Implement Service Layer with Lombok
+1. Create main service class:
+1    package tn . isg . economics . service ;
+2
+3    import   lombok .*;
+4    import   lombok . extern . slf4j . Slf4j ;
+5    import   tn . isg . economics . ai . BaseAIModel ;
+6    import   tn . isg . economics . ai . LLMReportService ;
+7    import   tn . isg . economics . model . ExportData ;
+8    import   tn . isg . economics . model . PricePrediction ;
+9    import   tn . isg . economics . exception . ModelException ;
+10   import   java . util . List ;
+11   import   java . util . function . Predicate ;
+12   import   java . util . stream . Collectors ;
+13
+14   @Slf4j
+15   @ R e q u i r e d Ar g s Co n s tr u c to r
+16   @Getter
+17   @Setter
+18   public class E c o n o m i c I n t e l l i g e n c e S e r v i c e {
+19           private final BaseAIModel predictionModel ;
+20           private final LLMReportService reportService ;
+21
+22        public List < PricePrediction > analyzeExports ( List < ExportData > exports ) {
+23            log . info ( " Analyzing {} export records " , exports . size () ) ;
+24
+25              // Filter valid exports
+26              Predicate < ExportData > isValidExport = export ->
+27                  export . pricePerTon () > 0 && export . volume () > 0;
+28
+29              List < ExportData > validExports = exports . stream ()
+30                   . filter ( isValidExport )
+31                   . collect ( Collectors . toList () ) ;
+32
+33              // Generate predictions
+34              List < PricePrediction > predictions =
+35                   predictionModel . predictBatch ( validExports ) ;
+36
+37              // Filter high - confidence predictions
+38              return predictions . stream ()
+
+
+
+                                                       13
+                                                                                           Chaouki Bayoudhi
+
+
+39                    . filter ( p -> p . confidence () > 0.7)
+40                    . collect ( Collectors . toList () ) ;
+41        }
+42
+43        public String g e n e r a t e I n t e l l i g e n c e R e p o r t ( List < PricePrediction >
+          predictions ) {
+44             log . info ( " Generating intelligence report for {} predictions " ,
+45                   predictions . size () ) ;
+46             return reportService . g enerateMarketReport ( predictions ) ;
+47        }
+48   }
+
+
+
+Step 8: Create Custom Exception Classes
+1. Create exception hierarchy:
+1    package tn . isg . economics . exception ;
+2
+3    public class E c o n o m i c I n t e l l i g e n c e E x c e p t i o n extends Exception {
+4        public E c o n o m i c I n t e l l i g e n c e E x c e p t i o n ( String message ) {
+5            super ( message ) ;
+6        }
+7
+8         public E c o n o m i c I n t e l l i g e n c e E x c e p t i o n ( String message , Throwable cause ) {
+9             super ( message , cause ) ;
+10        }
+11   }
+12
+13   package tn . isg . economics . exception ;
+14
+15   public class ModelException extends E c o n o m i c I n t e l l i g e n c e E x c e p t i o n {
+16       public ModelException ( String message ) {
+17           super ( message ) ;
+18       }
+19
+20        public ModelException ( String message , Throwable cause ) {
+21            super ( message , cause ) ;
+22        }
+23   }
+24
+25   package tn . isg . economics . exception ;
+26
+27   public class PredictionException extends E c o n o m i c I n t e l l i g e n c e E x c e p t i o n {
+28       public PredictionException ( String message ) {
+29           super ( message ) ;
+30       }
+31
+32        public PredictionException ( String message , Throwable cause ) {
+33            super ( message , cause ) ;
+34        }
+35   }
+
+
+
+Step 9: Create Main Application Class
+1. Implement main class:
+1    package tn . isg . economics ;
+2
+3    import tn . isg . economics . ai . DJL PredictionService ;
+4    import tn . isg . economics . ai . LLMReportService ;
+5    import tn . isg . economics . model .*;
+
+
+
+                                                          14
+                                                                                                     Chaouki Bayoudhi
+
+
+6    import   tn . isg . economics . service . E c o n o m i c I n t e l l i g e n c e S e r v i c e ;
+7    import   tn . isg . economics . exception . ModelException ;
+8    import   java . time . LocalDate ;
+9    import   java . util . List ;
+10
+11   public class Main {
+12       public static void main ( String [] args ) {
+13           try {
+14               // Initialize AI model
+15               var predictionService = new DJLPredictionService () ;
+16               predictionService . loadModel () ;
+17
+18                    // Initialize LLM service ( use local Ollama if available )
+19                    var reportService = new LLMReportService ( true ) ;
+20
+21                    // Create main service
+22                    var intelligenceService = new E c o n o m i c I n t e l l i g e n c e S e r v i c e (
+23                        predictionService ,
+24                        reportService
+25                    );
+26
+27                    // Sample data
+28                    List < ExportData > exports = List . of (
+29                         new ExportData (
+30                              LocalDate . now () ,
+31                              ProductType . OLIVE_OIL ,
+32                              3500.0 ,
+33                              100.0 ,
+34                              " France " ,
+35                              MarketIndicator . RISING
+36                         ),
+37                         new ExportData (
+38                              LocalDate . now () ,
+39                              ProductType . DATES ,
+40                              2500.0 ,
+41                              50.0 ,
+42                              " Germany " ,
+43                              MarketIndicator . STABLE
+44                         )
+45                    );
+46
+47                    // Analyze and predict
+48                    var predictions = intelligenceService . analyzeExports ( exports ) ;
+49
+50                 // Generate report
+51                  String report =
+         i nt elligenceService . g e n e r a t e I n t e l l i g e n c e R e p o r t ( predictions ) ;
+52                  System . out . println ( " Market Intelligence Report : " ) ;
+53                  System . out . println ( report ) ;
+54
+55                    // Cleanup
+56                    predictionService . unloadModel () ;
+57
+58             } catch ( ModelException e ) {
+59                 System . err . println ( " Model error : " + e . getMessage () ) ;
+60                 e . printStackTrace () ;
+61             } catch ( Exception e ) {
+62                 System . err . println ( " Unexpected error : " + e . getMessage () ) ;
+63                 e . printStackTrace () ;
+64             }
+65       }
+66   }
+
+
+
+
+                                                               15
+                                                                               Chaouki Bayoudhi
+
+
+Step 10: Implement Dashboard with Statistics and Complex Functionalities
+1. Create dashboard model for statistics:
+1    package tn . isg . economics . dashboard . model ;
+2
+3    import lombok . Builder ;
+4    import lombok . Data ;
+5    import java . util . Map ;
+6
+7    @Data
+8    @Builder
+9    public record DashboardStatistics (
+10        double averagePrice ,
+11        double minPrice ,
+12        double maxPrice ,
+13        double standardDeviation ,
+14        Map < String , Double > productDistribution ,
+15        Map < String , Integer > countryDistribution ,
+16        int totalPredictions ,
+17        double averageConfidence
+18   ) {}
+
+
+2. Create statistics service interface:
+1    package tn . isg . economics . dashboard . service ;
+2
+3    import   tn . isg . economics . dashboard . model . DashboardStatistics ;
+4    import   tn . isg . economics . model . PricePrediction ;
+5    import   java . util . List ;
+6    import   java . util . function . Predicate ;
+7
+8    public interface StatisticsService {
+9        D a shboardStatistics calculateStatistics ( List < PricePrediction >
+         predictions ) ;
+10       D a shboardStatistics c a l c u l a t e F i l t e r e d S t a t i s t i c s (
+11             List < PricePrediction > predictions ,
+12             Predicate < PricePrediction > filter
+13       );
+14       Map < String , Double > getTimeSeriesData (
+15             List < PricePrediction > predictions ,
+16             String groupingKey
+17       );
+18   }
+
+
+3. Example Swing dashboard controller:
+1    package tn . isg . economics . dashboard . controller ;
+2
+3    import   lombok . R eq ui re d Ar gs Co n st ru ct o r ;
+4    import   lombok . extern . slf4j . Slf4j ;
+5    import   tn . isg . economics . dashboard . model . DashboardStatistics ;
+6    import   tn . isg . economics . dashboard . service . StatisticsService ;
+7    import   tn . isg . economics . dashboard . view . DashboardView ;
+8    import   tn . isg . economics . model . PricePrediction ;
+9    import   java . util . List ;
+10   import   java . util . function . Predicate ;
+11
+12   @Slf4j
+13   @ R e q u i r e d Ar g s Co n s tr u c to r
+14   public class DashboardController {
+15           private final StatisticsService statisticsService ;
+16           private final DashboardView view ;
+
+
+                                                  16
+                                                                                             Chaouki Bayoudhi
+
+
+17
+18       public void updateStatistics ( List < PricePrediction > predictions ) {
+19           DashboardStatistics stats =
+20                statisticsService . calculateStatistics ( predictions ) ;
+21           view . displayStatistics ( stats ) ;
+22       }
+23
+24       public void applyFilter ( Predicate < PricePrediction > filter ,
+25                                 List < PricePrediction > predictions ) {
+26            DashboardStatistics filteredStats =
+27                  statisticsService . c a l c u l a t e F i l t e r e d S t a t i s t i c s ( predictions ,
+         filter ) ;
+28            view . displayStatistics ( filteredStats ) ;
+29       }
+30
+31       public void generateReport ( List < PricePrediction > predictions ) {
+32           // Complex functionality : Report generation
+33           log . info ( " Generating comprehensive report ... " ) ;
+34           // Implementation here
+35       }
+36
+37       public void exportData ( List < PricePrediction > predictions ,
+38                                  String format ) {
+39           // Complex functionality : Data export
+40           log . info ( " Exporting data in {} format " , format ) ;
+41           // Implementation here
+42       }
+43   }
+
+
+4. Example chart component using Strategy pattern:
+1    package tn . isg . economics . dashboard . util ;
+2
+3    import java . awt . Graphics2D ;
+4    import java . util . Map ;
+5
+6    @ F u n c t i onalInterface
+7    public interface ChartStrategy {
+8            void drawChart ( Graphics2D g2d , Map < String , Double > data ,
+9                              int width , int height ) ;
+10   }
+11
+12   // Concrete implementations
+13   public class BarChartStrategy implements ChartStrategy {
+14       @Override
+15       public void drawChart ( Graphics2D g2d , Map < String , Double > data ,
+16                               int width , int height ) {
+17           // Bar chart drawing logic
+18       }
+19   }
+20
+21   public class LineChartStrategy implements ChartStrategy {
+22       @Override
+23       public void drawChart ( Graphics2D g2d , Map < String , Double > data ,
+24                               int width , int height ) {
+25           // Line chart drawing logic
+26       }
+27   }
+
+
+
+
+                                                          17
+                                                                        Chaouki Bayoudhi
+
+
+Technologies and Tools
+Core Technologies
+• Programming Language: Java 21+ (LTS recommended)
+
+• Build Tool: Apache Maven 3.8+
+
+• IDE: IntelliJ IDEA, Eclipse, or VS Code with Java extensions
+
+Required Libraries
+• Deep Java Library (DJL): ai.djl:api, ai.djl:pytorch-engine (or tensorflow-engine)
+
+• ONNX Runtime Java: com.microsoft.onnxruntime:onnxruntime
+
+• TensorFlow Java: org.tensorflow:tensorflow-core-platform
+
+• LangChain4j: dev.langchain4j:langchain4j, dev.langchain4j:langchain4j-ollama
+
+• Lombok: org.projectlombok:lombok
+
+• Jackson: com.fasterxml.jackson.core:jackson-databind
+
+• SLF4J: org.slf4j:slf4j-api, org.slf4j:slf4j-simple
+
+• JUnit 5: org.junit.jupiter:junit-jupiter
+
+• JavaFX (optional, for modern GUI): Included in Java SDK or org.openjfx:javafx-controls
+
+• iText PDF (optional, for report export): com.itextpdf:itext7-core
+
+
+Dataset
+You will work with synthetic or real Tunisian agricultural export data. The dataset should
+include:
+
+• Historical export prices (price per ton, volume, dates)
+
+• Product types (olive oil, dates, citrus fruits, etc.)
+
+• Destination countries
+
+• Market indicators (volatility, trends)
+
+• Economic factors (exchange rates, seasonal patterns)
+
+   Data Sources:
+
+• Tunisian National Institute of Statistics (INS) - Export data
+
+• Food and Agriculture Organization (FAO) - Agricultural statistics
+
+• World Bank - Economic indicators
+
+• Synthetic data generation for testing (if real data unavailable)
+
+   Note: You may create synthetic datasets for testing purposes. Ensure data follows realistic
+patterns based on Tunisian agricultural export characteristics.
+
+
+                                               18
+                                                                          Chaouki Bayoudhi
+
+
+Evaluation Metrics
+Model Performance Metrics
+• Mean Absolute Error (MAE): Average absolute difference between predicted and actual
+  prices
+
+• Mean Squared Error (MSE): Average squared difference (penalizes larger errors)
+
+• Root Mean Squared Error (RMSE): Square root of MSE (in same units as price)
+
+• Mean Absolute Percentage Error (MAPE): Percentage error for better interpretability
+
+• R-squared (R²): Proportion of variance explained by the model
+
+Code Quality Metrics
+• Proper use of OOP principles (encapsulation, inheritance, polymorphism, abstraction)
+
+• Code organization and package structure
+
+• Exception handling completeness
+
+• Documentation and code comments
+
+• Lombok usage appropriateness
+
+• Interface and abstraction design quality
+
+• Effective use of Java Collections Framework (List, Set, Map, Queue, Stream API)
+
+
+Expected Outcomes
+At the end of this project, the student should be able to:
+
+• Design and implement a complete Java application using modern OOP principles
+
+• Use Java records, enumerations, annotations, and functional interfaces effectively
+
+• Apply Java Collections Framework (JCF) extensively: List, Set, Map, Queue, and Stream
+  API operations
+
+• Integrate multiple AI/ML libraries (DJL, ONNX, TensorFlow, LangChain4j) into Java appli-
+  cations
+
+• Build and deploy machine learning models for economic prediction
+
+• Generate intelligent reports using LLM integration
+
+• Apply Lombok for cleaner, more maintainable code
+
+• Implement robust exception handling and error management
+
+• Organize code into logical packages with clear separation of concerns
+
+• Demonstrate understanding of inheritance, interfaces, and polymorphism
+
+• Create well-documented, production-ready Java code
+
+
+
+                                               19
+                                                                          Chaouki Bayoudhi
+
+
+• Build interactive dashboards with statistics visualization and complex function-
+  alities
+
+• Apply design patterns (MVC, Observer, Strategy, Factory, Command) in dashboard imple-
+  mentation
+
+• Implement real-time data updates and interactive user interfaces
+
+• Create custom chart components and data visualization tools
+
+   Success Criteria:
+
+• Application compiles and runs without errors
+
+• At least two AI/ML libraries successfully integrated
+
+• Proper use of all required Java features (records, enums, annotations, interfaces, Collections
+  Framework, etc.)
+
+• Meaningful predictions generated (even if using simplified models)
+
+• LLM integration working (local or cloud-based)
+
+• Dashboard implemented with statistics display and 3-4 complex functionalities
+
+• Interactive data filtering, visualization, and export capabilities working
+
+• Code organized into logical packages
+
+• Comprehensive exception handling
+
+• Well-documented code with JavaDoc comments
+
+• Demonstration of inheritance and polymorphism
+
+• Design patterns properly applied in dashboard architecture
+
+
+
+
+                                              20
+                                                                          Chaouki Bayoudhi
+
+
+Architecture Diagram
+
+
+                                        Export Data
+
+
+
+
+                                      Main Application
+
+
+
+
+            DJL                     EconomicIntelligencereports           LLM Report
+                              predictions
+           Service                        Service                           Service
+
+
+
+
+                                                                           Ollama/
+         DJL Model
+                                                                           OpenAI
+
+Figure 1: System Architecture: Main application orchestrates AI services for prediction and
+report generation
+
+Implementation Plan (4 Weeks)
+Week 1: Project Setup and Core Structure
+• Day 1–2: Maven project setup, dependency configuration, package structure
+
+• Day 3–4: Implement domain models (records, enums), custom annotations
+
+• Day 5–6: Design and implement interfaces, functional interfaces
+
+• Day 7: Create exception hierarchy, basic service structure
+
+Week 2: AI Model Integration
+• Day 1–2: Implement base AI model class, abstract methods
+
+• Day 3–4: Integrate first AI library (DJL or ONNX Runtime)
+
+• Day 5–6: Integrate second AI library (TensorFlow Java or alternative)
+
+• Day 7: Test model loading and basic inference
+
+Week 3: LLM Integration, Services, and Dashboard Foundation
+• Day 1–2: Set up LangChain4j, configure Ollama or OpenAI
+
+• Day 3–4: Implement LLM report generation service
+
+
+                                              21
+                                                                       Chaouki Bayoudhi
+
+
+• Day 5–6: Implement main service layer with Lombok
+
+• Day 7: Dashboard foundation - Choose GUI framework (Swing/JavaFX/Web), set up MVC
+  architecture, create basic UI structure
+
+Week 4: Dashboard Implementation, Testing, and Documentation
+• Day 1–2: Implement dashboard statistics display and data visualization components
+
+    – Create statistics calculation service
+    – Implement chart components (bar, line, pie charts)
+    – Real-time data update mechanism
+
+• Day 3–4: Implement complex dashboard functionalities
+
+    – Interactive data filtering and analysis
+    – Advanced visualization with zoom/pan
+    – Predictive analytics interface
+    – Report generation and export system
+
+• Day 5: Integration testing, exception handling refinement, UI/UX polish
+
+• Day 6: Code documentation (JavaDoc), code cleanup, create sample datasets
+
+• Day 7: Final documentation, prepare presentation materials, demo video recording
+
+
+Useful Learning Resources
+Java Core Documentation
+• Java Records: https://docs.oracle.com/en/java/javase/21/language/records.html
+
+• Java Enums: https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html
+
+• Functional Interfaces: https://docs.oracle.com/javase/8/docs/api/java/util/function/
+  package-summary.html
+
+• Annotations: https://docs.oracle.com/javase/tutorial/java/annotations/
+
+AI/ML Library Documentation
+• Deep Java Library (DJL): https://djl.ai/
+
+• ONNX Runtime Java: https://onnxruntime.ai/docs/tutorials/java/
+
+• TensorFlow Java: https://www.tensorflow.org/jvm
+
+• LangChain4j: https://github.com/langchain4j/langchain4j
+
+• Ollama: https://ollama.ai/
+
+Lombok Documentation
+• Project Lombok: https://projectlombok.org/
+
+• Lombok Features: https://projectlombok.org/features/all
+
+
+                                                22
+                                                                       Chaouki Bayoudhi
+
+
+Maven Documentation
+• Apache Maven: https://maven.apache.org/
+
+• Maven Getting Started: https://maven.apache.org/guides/getting-started/
+
+
+Work to be Done and Submission Requirements
+Project Scope
+This is an individual project. Each student must complete the work independently. Students
+are explicitly permitted and encouraged to use LLM chat tools (ChatGPT, Claude, Copilot,
+etc.) and AI assistance for:
+
+• Understanding Java concepts and syntax
+
+• Learning AI library APIs and usage
+
+• Debugging code and troubleshooting
+
+• Generating code templates and examples
+
+• Problem-solving and architecture design
+
+    Important: While AI tools are allowed, you must understand and be able to explain all
+code, design decisions, and concepts. The goal is learning and mastery of Java OOP and AI
+integration.
+
+Work to be Completed
+Each student must complete the following:
+
+1. Implementation: Complete Java application with:
+
+     • Proper package structure (minimum 5 packages)
+     • At least 10 classes demonstrating OOP principles
+     • Use of Java records for data transfer
+     • Multiple enumerations for domain modeling
+     • Custom annotations (minimum 2)
+     • Interface hierarchy (minimum 3 interfaces)
+     • Functional interfaces (use standard and create custom)
+     • Inheritance demonstration (abstract classes, concrete implementations)
+     • Java Collections Framework (JCF) usage: List, Set, Map, Queue, and Stream API
+       operations
+     • Lombok usage throughout the codebase
+     • Comprehensive exception handling
+     • Integration of at least 2 AI/ML libraries
+     • LLM integration for report generation
+     • Dashboard with statistics display and 3-4 complex functionalities:
+         – Statistics dashboard with real-time data visualization
+         – Interactive data filtering and analysis functionality
+
+                                               23
+                                                                         Chaouki Bayoudhi
+
+
+         – Advanced charting and visualization capabilities
+         – Predictive analytics interface
+         – Report generation and export system
+
+2. Source Code: Well-organized Maven project with:
+
+     • Complete, compilable implementation
+     • JavaDoc comments for all public classes and methods
+     • Proper code organization and naming conventions
+     • Meaningful variable and method names
+     • Clean, maintainable code structure
+
+3. Documentation:
+
+     • README.md with setup instructions
+     • Architecture overview document
+     • UML class diagrams (at least package-level and key class diagrams)
+     • API documentation (JavaDoc)
+
+Submission Requirements
+All work must be submitted on Moodle before the deadline. Please ensure you upload all
+required files in the designated submission area.
+
+Required Submission Files
+Please submit the following files on Moodle (you may compress them in a ZIP or RAR format):
+
+1. Source Code:
+
+     • Complete Maven project (all source files, pom.xml, README.md)
+     • All code should compile and run without errors
+     • Configuration files (if any)
+     • Maven wrapper or clear instructions for Maven setup
+     • Proper package structure with all required components
+     • Note: Datasets should be submitted separately (see below). If datasets are small, they
+       can be included in the source code folder.
+
+2. Datasets:
+
+     • All datasets used in the project (training data, test data, sample data)
+     • Include both original and processed datasets if applicable
+     • Data generation scripts or code if synthetic data was used
+     • Documentation explaining the dataset structure and sources
+     • If datasets are too large for Moodle, see instructions below for Google Drive upload
+
+3. Demo Video (‘.mp4‘, ‘.mov‘, or other common video formats):
+
+     • Record a screen capture demonstrating your working solution
+     • Show the code structure and package organization
+
+
+                                              24
+                                                                            Chaouki Bayoudhi
+
+
+     • Demonstrate compilation and execution
+     • Show AI model integration and predictions
+     • Demonstrate LLM report generation
+     • Demonstrate dashboard with statistics and all complex functionalities
+     • Show interactive features: filtering, visualization, analytics, reporting
+     • Explain key code sections and design patterns
+     • Show exception handling in action
+     • Recommended duration: 10-15 minutes
+
+Large File Submission (Google Drive)
+If the total size of your project (source code, datasets, demo video) exceeds Moodle’s upload
+limits, please follow these steps:
+
+1. Upload your complete project to Google Drive
+2. Share the Google Drive folder/file with the following email address:
+
+                             chaouki.bayoudhi@sesame.com.tn
+3. Set the sharing permission to "Viewer" or "Editor" (as appropriate)
+4. Copy the Google Drive sharing link
+5. On Moodle, in the source code submission space, upload a text file (‘.txt‘) containing:
+     • Your name and student ID
+     • The Google Drive link to your complete project (including source code, datasets, and
+       demo video)
+     • A brief description of what is included in the Google Drive folder
+     • Instructions on how to access and navigate the shared folder
+6. Ensure the Google Drive link is accessible and the permissions are correctly set before the
+   submission deadline
+
+   Important Notes:
+• Make sure the Google Drive link is set to allow access for the specified email address
+• Test the link before submission to ensure it works correctly
+• The link must remain accessible until after the evaluation period
+• If using a shared folder, ensure all files are properly organized and clearly labeled
+    Note on Documentation: While not required for submission, it is highly recommended
+to include a README.md file with project description, setup instructions, and usage guide.
+JavaDoc comments in the code are also strongly encouraged.
+
+Important Deadlines
+
+         Submission Deadline: January 15, 2026 (on Moodle)
+   Note: Late submissions will not be accepted. Please ensure you submit your work well
+before the deadline to avoid any technical issues. Make sure all files are properly uploaded and
+accessible on Moodle.
+
+                                                25
+                                                                          Chaouki Bayoudhi
+
+
+Evaluation Schedule
+
+          Evaluation will take place during the exam period
+                on dates fixed and planned by the administration
+
+    Students will be notified of the exact evaluation dates through official channels. Please
+ensure you are prepared to demonstrate and explain your project during the scheduled evaluation
+session.
+
+Evaluation Criteria
+Your work will be evaluated based on:
+
+• Code Quality and OOP Mastery (35%):
+
+    – Proper use of Java records, enums, annotations
+    – Interface design and implementation
+    – Inheritance and polymorphism demonstration
+    – Code organization and package structure
+    – Effective use of Java Collections Framework (List, Set, Map, Queue, Stream API)
+    – Lombok usage appropriateness
+
+• AI/ML Integration (20%):
+
+    – Successful integration of at least 2 AI libraries
+    – Model loading and inference implementation
+    – LLM integration for report generation
+    – Error handling in AI operations
+
+• Dashboard Implementation (20%):
+
+    – Statistics display with real-time updates
+    – Implementation of 3-4 complex functionalities (filtering, visualization, analytics, report-
+      ing)
+    – Proper use of design patterns (MVC, Observer, Strategy, etc.)
+    – Interactive user interface with responsive design
+    – Data visualization quality and chart implementation
+    – Export and report generation functionality
+
+• Exception Handling and Robustness (10%):
+
+    – Custom exception classes
+    – Comprehensive exception handling
+    – Error recovery mechanisms
+    – User-friendly error messages
+
+• Documentation and Code Quality (15%):
+
+    – Code documentation (JavaDoc comments)
+    – README quality and completeness (if provided)
+
+
+                                               26
+                                                                        Chaouki Bayoudhi
+
+
+    – Code organization and readability
+    – Architecture clarity and design decisions
+
+• Demo Video and Functionality (10%):
+
+    – Working application demonstration
+    – Clear explanation of features
+    – Code walkthrough quality
+
+Academic Integrity and AI Tool Usage
+• AI Tools are Permitted: You are allowed to use LLM chat tools (ChatGPT, Claude, etc.)
+  and AI coding assistants (GitHub Copilot, etc.) to help with your work.
+
+• Understanding is Required: While you may use AI tools, you must understand all code,
+  design decisions, and concepts. You should be able to explain your implementation during
+  evaluation if asked.
+
+• Original Work: The final submission should represent your own understanding and work.
+  Simply copying AI-generated code without comprehension is not acceptable.
+
+• Attribution: If you use significant AI-generated code or explanations, you may mention it
+  in your demo video or documentation, but you are not required to cite every AI interaction.
+
+• Individual Submission: Each student must submit their own unique work. While you may
+  discuss concepts with classmates, the final deliverables must be your own.
+
+
+Additional Notes and Tips
+Getting Started Tips
+• Start Simple: Begin with basic OOP structure, then add AI integration gradually
+
+• Test Incrementally: Test each component as you build it
+
+• Use Maven: Leverage Maven for dependency management - it’s much easier than manual
+  JAR management
+
+• Local LLMs: Consider using Ollama with local models (llama2, mistral) to avoid API costs
+
+• Simplified Models: You can use simple linear regression or basic neural networks for pre-
+  diction - focus on integration, not model complexity
+
+• Error Handling: Implement try-catch blocks early and test error scenarios
+
+• Documentation: Write JavaDoc comments as you code, not at the end
+
+Common Challenges and Solutions
+• Model Loading Issues: Start with simple models or use pre-trained models from model
+  zoos
+
+• LLM Integration: Use Ollama for local testing to avoid API key requirements initially
+
+• Dependency Conflicts: Use Maven’s dependency management and check for version con-
+  flicts
+
+
+                                             27
+                                                                       Chaouki Bayoudhi
+
+
+• Memory Issues: AI models can be memory-intensive - monitor JVM heap size
+
+• Data Format: Ensure data is properly formatted for model input (normalization, tensor
+  shapes)
+
+Scope Management
+• Priority 1: Core OOP structure, basic AI integration, working application
+
+• Priority 2: LLM integration, comprehensive exception handling, documentation
+
+• Priority 3: Advanced features, multiple model types, sophisticated predictions
+
+• Focus on demonstrating OOP mastery and AI integration rather than building the most
+  accurate prediction model
+
+
+
+
+      Be Confident, Be Strong, Be Creative, Be Clever—
+ Leverage Modern Java and AI to Build Intelligent Systems for
+                 Tunisia’s Economic Future.
+
+
+
+
+                                             28
+

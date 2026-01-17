@@ -1,0 +1,244 @@
+================================================================================
+           TUNISIA AGRICULTURAL EXPORT AI - TECHNICAL ARCHITECTURE
+================================================================================
+
+DOCUMENT 2 OF 8: How the System is Built
+
+================================================================================
+                         WHAT IS ARCHITECTURE?
+================================================================================
+
+In software, "architecture" means how the different parts of a program are 
+organized and how they communicate with each other. Think of it like the 
+blueprint of a building - it shows where each room is and how they connect.
+
+
+================================================================================
+                         LAYERED ARCHITECTURE
+================================================================================
+
+This project uses a "layered architecture" which means the code is organized 
+into different levels, each with a specific job:
+
+    ┌─────────────────────────────────────────────────────────────────────┐
+    │                     PRESENTATION LAYER                               │
+    │                     (What users see)                                 │
+    │    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐           │
+    │    │ Web Portal  │    │  REST API   │    │   Console   │           │
+    │    │   (HTML)    │    │   (JSON)    │    │   Output    │           │
+    │    └──────┬──────┘    └──────┬──────┘    └──────┬──────┘           │
+    └───────────┼─────────────────┼─────────────────┼────────────────────┘
+                │                 │                 │
+    ┌───────────┴─────────────────┴─────────────────┴────────────────────┐
+    │                     CONTROLLER LAYER                                 │
+    │                     (Handles requests)                               │
+    │    ┌─────────────────────────────────────────────────────────────┐  │
+    │    │                 SimpleWebServer.java                         │  │
+    │    │    - Receives HTTP requests from browsers                    │  │
+    │    │    - Calls the appropriate services                          │  │
+    │    │    - Returns responses (HTML or JSON)                        │  │
+    │    └─────────────────────────────────────────────────────────────┘  │
+    └─────────────────────────────────┬───────────────────────────────────┘
+                                      │
+    ┌─────────────────────────────────┴───────────────────────────────────┐
+    │                     SERVICE LAYER                                    │
+    │                     (Business logic)                                 │
+    │    ┌──────────────┐  ┌──────────────┐  ┌──────────────┐            │
+    │    │  Prediction  │  │  Statistics  │  │   Report     │            │
+    │    │   Service    │  │  Calculator  │  │  Generator   │            │
+    │    └──────────────┘  └──────────────┘  └──────────────┘            │
+    └─────────────────────────────────┬───────────────────────────────────┘
+                                      │
+    ┌─────────────────────────────────┴───────────────────────────────────┐
+    │                     DATA ACCESS LAYER                                │
+    │                     (Gets/stores data)                               │
+    │    ┌──────────────┐  ┌──────────────┐  ┌──────────────┐            │
+    │    │ CSV Loader   │  │  Repository  │  │   In-Memory  │            │
+    │    │              │  │  Interfaces  │  │   Storage    │            │
+    │    └──────────────┘  └──────────────┘  └──────────────┘            │
+    └─────────────────────────────────┬───────────────────────────────────┘
+                                      │
+    ┌─────────────────────────────────┴───────────────────────────────────┐
+    │                     DATA STORAGE                                     │
+    │    ┌─────────────────────────────────────────────────────────────┐  │
+    │    │                 tunisia_exports.csv                          │  │
+    │    │                 (900 export records)                         │  │
+    │    └─────────────────────────────────────────────────────────────┘  │
+    └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                         PROJECT FOLDER STRUCTURE
+================================================================================
+
+Here's how the files are organized:
+
+tunisian-export-ai/
+│
+├── pom.xml                          # Maven build configuration
+├── README.md                        # Project documentation
+├── start.bat                        # Windows launch script
+│
+├── docs/                            # Documentation (you're reading it!)
+│   ├── 01_PROJECT_OVERVIEW.txt
+│   ├── 02_TECHNICAL_ARCHITECTURE.txt
+│   └── ...
+│
+├── src/
+│   ├── main/
+│   │   ├── java/                    # Java source code
+│   │   │   └── tn/isg/economics/
+│   │   │       ├── model/           # Data classes
+│   │   │       ├── service/         # Business logic
+│   │   │       ├── repository/      # Data access
+│   │   │       ├── ai/              # AI/ML code
+│   │   │       ├── web/             # Web server
+│   │   │       ├── annotation/      # Custom annotations
+│   │   │       ├── exception/       # Error handling
+│   │   │       ├── data/            # Data loading
+│   │   │       └── util/            # Utilities
+│   │   │
+│   │   └── resources/
+│   │       ├── web/                 # HTML, CSS, JavaScript
+│   │       │   ├── index.html
+│   │       │   ├── style.css
+│   │       │   └── script.js
+│   │       └── data/
+│   │           └── tunisia_exports.csv
+│   │
+│   └── test/                        # Unit tests
+│       └── java/
+│
+└── target/                          # Compiled files (auto-generated)
+
+
+================================================================================
+                         WHAT IS EACH PACKAGE FOR?
+================================================================================
+
+tn.isg.economics.model/
+-------------------------
+Contains "model" classes that represent real-world things:
+- ExportData: Represents one export transaction
+- ProductType: The 6 types of products (enum)
+- MarketIndicator: Market conditions (STABLE, RISING, etc.)
+- PricePrediction: A predicted price result
+- DestinationCountry: Export destination countries
+
+tn.isg.economics.service/
+--------------------------
+Contains "service" interfaces that define what operations are possible:
+- PredictionService: Methods for making predictions
+- ReportGenerator: Methods for creating reports
+- DataTransformer: Methods for transforming data
+
+tn.isg.economics.repository/
+-----------------------------
+Contains classes that handle data storage:
+- ExportDataRepository: Interface for export data operations
+- InMemoryExportDataRepository: Stores data in memory
+
+tn.isg.economics.ai/
+---------------------
+Contains AI and machine learning code:
+- BaseAIModel: Abstract base class for AI models
+- SimpleMLPredictor: Simple prediction algorithm
+
+tn.isg.economics.web/
+----------------------
+Contains the web server:
+- SimpleWebServer: HTTP server that serves the dashboard
+
+tn.isg.economics.data/
+-----------------------
+Contains data loading utilities:
+- CsvDataLoader: Reads data from CSV files
+
+tn.isg.economics.exception/
+----------------------------
+Contains custom error classes:
+- ModelException: Errors related to AI models
+- PredictionException: Errors during prediction
+- DataAccessException: Errors accessing data
+
+tn.isg.economics.annotation/
+-----------------------------
+Contains custom Java annotations:
+- @AIService: Marks AI service classes
+- @ModelValidation: Validates model methods
+
+
+================================================================================
+                         TECHNOLOGIES USED
+================================================================================
+
+┌─────────────────┬─────────────────────────────────────────────────────────┐
+│ Technology      │ What it does                                            │
+├─────────────────┼─────────────────────────────────────────────────────────┤
+│ Java 21         │ The programming language (latest version)               │
+│ Maven           │ Build tool that manages dependencies                    │
+│ Lombok          │ Reduces boilerplate code automatically                  │
+│ Jackson         │ Converts Java objects to/from JSON                      │
+│ SLF4J           │ Logging framework for debug messages                    │
+│ JUnit 5         │ Testing framework for unit tests                        │
+│ Chart.js        │ JavaScript library for charts (in browser)              │
+│ HTML/CSS/JS     │ Web technologies for the dashboard                      │
+└─────────────────┴─────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                         DATA FLOW
+================================================================================
+
+Here's how data flows through the system when you open the dashboard:
+
+1. USER opens browser → http://localhost:9091
+
+2. BROWSER sends HTTP request → SimpleWebServer receives it
+
+3. SERVER checks the URL:
+   - "/" → Returns index.html (the dashboard)
+   - "/api/statistics" → Returns statistics as JSON
+   - "/api/predictions" → Returns predictions as JSON
+
+4. FOR API REQUESTS:
+   a. Server calls the appropriate method
+   b. Method accesses data from memory (loaded from CSV at startup)
+   c. Method processes data (calculates stats, runs predictions)
+   d. Server converts result to JSON
+   e. Server sends JSON back to browser
+
+5. BROWSER receives JSON → JavaScript processes it → Updates the page
+
+
+================================================================================
+                         THE HTTP SERVER
+================================================================================
+
+The project uses Java's built-in HTTP server (com.sun.net.httpserver).
+
+When the server starts:
+1. Loads 900 records from CSV file
+2. Trains 6 prediction models (one per product)
+3. Starts listening on port 9091
+4. Waits for browser requests
+
+Available endpoints:
+- GET /              → Main dashboard HTML
+- GET /static/style.css → CSS styles
+- GET /static/script.js → JavaScript
+- GET /api/status    → System status
+- GET /api/statistics → Overall stats
+- GET /api/predictions → Price predictions
+- GET /api/exports   → Export records
+- GET /api/forecast  → Future forecasts
+- GET /api/training  → Model info
+- GET /api/charts    → Chart data
+- GET /api/report    → Generate AI reports
+
+
+================================================================================
+                      END OF DOCUMENT 2
+              Next: 03_JAVA_FEATURES_EXPLAINED.txt
+================================================================================
+

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇹🇳 Tunisia Agricultural Export AI - Complete Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">
+            <span class="logo-icon">🇹🇳</span>
+            <span class="logo-text">TN Export AI</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-section="overview">
+                <span class="nav-icon">🏠</span>
+                <span>Overview</span>
+            </li>
+            <li class="nav-item" data-section="predictions">
+                <span class="nav-icon">🔮</span>
+                <span>AI Predictions</span>
+            </li>
+            <li class="nav-item" data-section="analytics">
+                <span class="nav-icon">📊</span>
+                <span>Analytics</span>
+            </li>
+            <li class="nav-item" data-section="exports">
+                <span class="nav-icon">📦</span>
+                <span>Export Data</span>
+            </li>
+            <li class="nav-item" data-section="forecast">
+                <span class="nav-icon">📈</span>
+                <span>Forecasting</span>
+            </li>
+            <li class="nav-item" data-section="models">
+                <span class="nav-icon">🧠</span>
+                <span>ML Models</span>
+            </li>
+            <li class="nav-item" data-section="products">
+                <span class="nav-icon">🛠️</span>
+                <span>Product Manager</span>
+            </li>
+            <li class="nav-item" data-section="features">
+                <span class="nav-icon">⚙️</span>
+                <span>Features</span>
+            </li>
+            <li class="nav-item" data-section="reports">
+                <span class="nav-icon">📝</span>
+                <span>AI Reports</span>
+            </li>
+            <li class="nav-item" data-section="api">
+                <span class="nav-icon">🔌</span>
+                <span>API Docs</span>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="version">v1.0.0 • Java 21</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h1>Tunisia Agricultural Export AI</h1>
+            </div>
+            <div class="header-right">
+                <div class="status-badge" id="systemStatus">
+                    <span class="status-dot"></span>
+                    <span>System Ready</span>
+                </div>
+                <button class="btn btn-primary" onclick="refreshAll()">↻ Refresh</button>
+            </div>
+        </header>
+
+        <!-- Sections Container -->
+        <div class="sections">
+            <!-- Overview Section -->
+            <section id="overview" class="section active">
+                <div class="section-header">
+                    <h2>📊 Dashboard Overview</h2>
+                    <p>Real-time insights into Tunisian agricultural exports with AI-powered predictions</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card gradient-orange">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="totalRecords">--</div>
+                            <div class="stat-label">Export Records</div>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-blue">
+                        <div class="stat-icon">🧠</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="modelCount">--</div>
+                            <div class="stat-label">AI Models</div>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-green">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="avgPrice">--</div>
+                            <div class="stat-label">Avg Price/Ton</div>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-purple">
+                        <div class="stat-icon">🌍</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="countryCount">--</div>
+                            <div class="stat-label">Destinations</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Predictions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🔮 Latest AI Predictions</h3>
+                        <span class="badge badge-success">Live</span>
+                    </div>
+                    <div class="predictions-grid" id="quickPredictions">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📈 Price Trends</h3>
+                            <select id="overviewChartProduct" onchange="loadOverviewChart()">
+                                <option value="OLIVE_OIL">Olive Oil</option>
+                                <option value="DATES">Dates</option>
+                                <option value="CITRUS_FRUITS">Citrus</option>
+                                <option value="WHEAT">Wheat</option>
+                                <option value="TOMATOES">Tomatoes</option>
+                                <option value="PEPPERS">Peppers</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="overviewChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🌍 Export Distribution</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Predictions Section -->
+            <section id="predictions" class="section">
+                <div class="section-header">
+                    <h2>🔮 AI Price Predictions</h2>
+                    <p>Deep learning model predictions for agricultural export prices</p>
+                </div>
+                <div class="predictions-detailed" id="detailedPredictions">
+                    <div class="loading-spinner"></div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics" class="section">
+                <div class="section-header">
+                    <h2>📊 Analytics Dashboard</h2>
+                    <p>Comprehensive statistics and data analysis</p>
+                </div>
+                <div class="analytics-grid" id="analyticsContent">
+                    <div class="loading-spinner"></div>
+                </div>
+            </section>
+
+            <!-- Exports Section -->
+            <section id="exports" class="section">
+                <div class="section-header">
+                    <h2>📦 Export Data Explorer</h2>
+                    <p>Browse and filter agricultural export records</p>
+                </div>
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Product:</label>
+                        <select id="filterProduct" onchange="loadFilteredExports()">
+                            <option value="">All Products</option>
+                            <option value="OLIVE_OIL">Olive Oil</option>
+                            <option value="DATES">Dates</option>
+                            <option value="CITRUS_FRUITS">Citrus</option>
+                            <option value="WHEAT">Wheat</option>
+                            <option value="TOMATOES">Tomatoes</option>
+                            <option value="PEPPERS">Peppers</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Limit:</label>
+                        <select id="filterLimit" onchange="loadFilteredExports()">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" onclick="exportData()">📥 Export CSV</button>
+                </div>
+                <div class="card">
+                    <div class="table-container">
+                        <table id="exportsTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Product</th>
+                                    <th>Price ($/ton)</th>
+                                    <th>Volume (t)</th>
+                                    <th>Destination</th>
+                                    <th>Indicator</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exportsBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer">
+                        <span id="tableInfo">Showing 0 records</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Forecast Section -->
+            <section id="forecast" class="section">
+                <div class="section-header">
+                    <h2>📈 Price Forecasting</h2>
+                    <p>6-month price predictions using time-series analysis</p>
+                </div>
+                <div class="forecast-controls">
+                    <div class="filter-group">
+                        <label>Product:</label>
+                        <select id="forecastProduct" onchange="loadForecast()">
+                            <option value="OLIVE_OIL">Olive Oil</option>
+                            <option value="DATES">Dates</option>
+                            <option value="CITRUS_FRUITS">Citrus</option>
+                            <option value="WHEAT">Wheat</option>
+                            <option value="TOMATOES">Tomatoes</option>
+                            <option value="PEPPERS">Peppers</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="chart-container large">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+                <div class="forecast-details" id="forecastDetails"></div>
+            </section>
+
+            <!-- Models Section -->
+            <section id="models" class="section">
+                <div class="section-header">
+                    <h2>🧠 Machine Learning Models</h2>
+                    <p>Training information and model performance metrics</p>
+                </div>
+                <div class="models-content" id="modelsContent">
+                    <div class="loading-spinner"></div>
+                </div>
+            </section>
+
+            <!-- Product Management Section -->
+            <section id="products" class="section">
+                <div class="section-header">
+                    <h2>🛠️ Product Manager</h2>
+                    <p>Add, delete, and manage products and their datasets with automatic AI training</p>
+                </div>
+
+                <!-- Add Product Form -->
+                <div class="card product-form-card">
+                    <div class="card-header">
+                        <h3>➕ Add New Product</h3>
+                    </div>
+                    <form id="addProductForm" class="product-form" onsubmit="addProduct(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Product Name *</label>
+                                <input type="text" id="productName" placeholder="e.g., Bananas" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Display Name (French)</label>
+                                <input type="text" id="productFrenchName" placeholder="e.g., Bananes">
+                            </div>
+                            <div class="form-group">
+                                <label>Code</label>
+                                <input type="text" id="productCode" placeholder="e.g., BN" maxlength="3">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Base Price ($/ton)</label>
+                                <input type="number" id="productBasePrice" placeholder="1000" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Emoji Icon</label>
+                                <input type="text" id="productEmoji" placeholder="🍌" maxlength="2">
+                            </div>
+                            <div class="form-group form-actions">
+                                <button type="submit" class="btn btn-primary">➕ Add Product</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Product List -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📦 All Products</h3>
+                        <div class="card-actions">
+                            <span class="badge" id="productCountBadge">Loading...</span>
+                            <button class="btn btn-small" onclick="loadProductList()">↻ Refresh</button>
+                            <button class="btn btn-small btn-primary" onclick="retrainAllModels()">🧠 Retrain All</button>
+                        </div>
+                    </div>
+                    <div class="products-list" id="productsList">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+
+                <!-- Dataset Upload Modal -->
+                <div id="datasetModal" class="modal" style="display:none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>📊 Add Dataset for <span id="datasetProductName"></span></h3>
+                            <button class="modal-close" onclick="closeDatasetModal()">✕</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="dataset-format-info">
+                                <strong>CSV Format:</strong> date,price,volume,destination,indicator
+                                <br>
+                                <small>Example: 2024-01-15,1500,100,France,RISING</small>
+                            </div>
+                            
+                            <!-- File Upload Option -->
+                            <div style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px;">
+                                <label style="display: block; margin-bottom: 0.75rem; font-weight: 600; color: var(--info);">
+                                    📁 Upload CSV File:
+                                </label>
+                                <input type="file" id="csvFileInput" accept=".csv,.txt" 
+                                    onchange="handleFileUpload(event)" 
+                                    style="width: 100%; padding: 0.75rem; background: var(--bg-dark); 
+                                           border: 2px dashed var(--border); border-radius: 8px; 
+                                           color: var(--text-primary); cursor: pointer; transition: all 0.2s;"
+                                    onmouseover="this.style.borderColor='var(--info)'; this.style.background='rgba(59,130,246,0.05)';"
+                                    onmouseout="this.style.borderColor='var(--border)'; this.style.background='var(--bg-dark)';">
+                                <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">
+                                    💡 Click to select a CSV file from your computer
+                                </small>
+                            </div>
+                            
+                            <div style="margin: 1.5rem 0; text-align: center; color: var(--text-muted); position: relative;">
+                                <hr style="border: none; border-top: 1px solid var(--border); margin: 0;">
+                                <span style="background: var(--bg-card); padding: 0 1rem; position: relative; top: -0.5rem;">
+                                    <strong>OR</strong>
+                                </span>
+                            </div>
+                            
+                            <!-- Text Input Option -->
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; margin-bottom: 0.75rem; font-weight: 600;">
+                                    📝 Paste CSV Data Directly:
+                                </label>
+                                <textarea id="datasetInput" class="dataset-textarea" 
+                                    placeholder="date,price,volume,destination,indicator
+2024-01-15,1500,100,France,RISING
+2024-02-20,1520,110,Germany,STABLE
+2024-03-10,1480,95,Italy,FALLING
+2024-04-15,1550,120,Spain,RISING
+..."></textarea>
+                            </div>
+                            
+                            <div class="modal-actions">
+                                <button class="btn btn-secondary" onclick="closeDatasetModal()">Cancel</button>
+                                <button class="btn btn-primary" onclick="uploadDataset()">📥 Upload & Train</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Dataset Modal -->
+                <div id="viewDatasetModal" class="modal" style="display:none;">
+                    <div class="modal-content modal-large">
+                        <div class="modal-header">
+                            <h3>📋 Dataset for <span id="viewDatasetProductName"></span></h3>
+                            <button class="modal-close" onclick="closeViewDatasetModal()">✕</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="table-container">
+                                <table id="datasetTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Price ($/ton)</th>
+                                            <th>Volume (t)</th>
+                                            <th>Destination</th>
+                                            <th>Indicator</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="datasetTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section id="features" class="section">
+                <div class="section-header">
+                    <h2>⚙️ Project Features</h2>
+                    <p>Technical capabilities and Java features demonstrated</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">☕</div>
+                        <h4>Java 21 Features</h4>
+                        <ul>
+                            <li>Records for immutable data</li>
+                            <li>Pattern matching</li>
+                            <li>Virtual threads</li>
+                            <li>Sealed classes</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h4>OOP Principles</h4>
+                        <ul>
+                            <li>Encapsulation</li>
+                            <li>Inheritance</li>
+                            <li>Polymorphism</li>
+                            <li>Abstraction</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🧩</div>
+                        <h4>Design Patterns</h4>
+                        <ul>
+                            <li>Strategy Pattern</li>
+                            <li>Factory Pattern</li>
+                            <li>Repository Pattern</li>
+                            <li>MVC Architecture</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <h4>AI/ML Integration</h4>
+                        <ul>
+                            <li>Deep Java Library (DJL)</li>
+                            <li>Time Series Prediction</li>
+                            <li>Moving Average Models</li>
+                            <li>Trend Analysis</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h4>Data Processing</h4>
+                        <ul>
+                            <li>Stream API</li>
+                            <li>CSV Parsing</li>
+                            <li>JSON Serialization</li>
+                            <li>Statistical Analysis</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔧</div>
+                        <h4>Libraries Used</h4>
+                        <ul>
+                            <li>Lombok</li>
+                            <li>Jackson JSON</li>
+                            <li>SLF4J Logging</li>
+                            <li>JUnit 5</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="section">
+                <div class="section-header">
+                    <h2>📝 AI Market Intelligence Reports</h2>
+                    <p>Generate comprehensive market analysis reports using LLM (Large Language Model)</p>
+                </div>
+                
+                <!-- Report Generator -->
+                <div class="card report-generator-card">
+                    <div class="card-header">
+                        <h3>🤖 LLM Report Generator</h3>
+                        <span class="badge badge-ai">Powered by AI</span>
+                    </div>
+                    <div class="report-options">
+                        <div class="option-group">
+                            <label>Report Type:</label>
+                            <select id="reportType">
+                                <option value="market_summary">📊 Market Summary</option>
+                                <option value="price_analysis">💰 Price Analysis</option>
+                                <option value="trend_forecast">📈 Trend Forecast</option>
+                                <option value="executive_brief">📋 Executive Brief</option>
+                                <option value="full_report">📑 Full Report</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label>Focus Product:</label>
+                            <select id="reportProduct">
+                                <option value="all">All Products</option>
+                                <option value="OLIVE_OIL">🫒 Olive Oil</option>
+                                <option value="DATES">🌴 Dates</option>
+                                <option value="CITRUS_FRUITS">🍊 Citrus Fruits</option>
+                                <option value="WHEAT">🌾 Wheat</option>
+                                <option value="TOMATOES">🍅 Tomatoes</option>
+                                <option value="PEPPERS">🌶️ Peppers</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-large" onclick="generateReport()" id="generateBtn">
+                            ✨ Generate AI Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generated Report Display -->
+                <div class="card report-display" id="reportDisplay" style="display:none;">
+                    <div class="card-header">
+                        <h3 id="reportTitle">📄 Generated Report</h3>
+                        <div class="report-actions">
+                            <button class="btn btn-small" onclick="copyReport()">📋 Copy</button>
+                            <button class="btn btn-small" onclick="downloadReport()">📥 Download</button>
+                        </div>
+                    </div>
+                    <div class="report-meta" id="reportMeta"></div>
+                    <div class="report-content" id="reportContent"></div>
+                </div>
+
+                <!-- Report History -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📚 Report Templates</h3>
+                    </div>
+                    <div class="templates-grid">
+                        <div class="template-card" onclick="generateQuickReport('market_summary')">
+                            <div class="template-icon">📊</div>
+                            <h4>Market Summary</h4>
+                            <p>Quick overview of current market conditions and trends</p>
+                        </div>
+                        <div class="template-card" onclick="generateQuickReport('price_analysis')">
+                            <div class="template-icon">💰</div>
+                            <h4>Price Analysis</h4>
+                            <p>Detailed price comparison and historical analysis</p>
+                        </div>
+                        <div class="template-card" onclick="generateQuickReport('trend_forecast')">
+                            <div class="template-icon">📈</div>
+                            <h4>Trend Forecast</h4>
+                            <p>Future predictions and market outlook</p>
+                        </div>
+                        <div class="template-card" onclick="generateQuickReport('executive_brief')">
+                            <div class="template-icon">📋</div>
+                            <h4>Executive Brief</h4>
+                            <p>Concise summary for decision makers</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- API Docs Section -->
+            <section id="api" class="section">
+                <div class="section-header">
+                    <h2>🔌 REST API Documentation</h2>
+                    <p>Available endpoints for programmatic access</p>
+                </div>
+                <div class="api-docs">
+                    <div class="api-endpoint">
+                        <div class="endpoint-header">
+                            <span class="method get">GET</span>
+                            <code>/api/status</code>
+                        </div>
+                        <p>Get system status and health check</p>
+                        <button class="btn btn-small" onclick="testEndpoint('/api/status')">Test</button>
+                    </div>
+                    <div class="api-endpoint">
+                        <div class="endpoint-header">
+                            <span class="method get">GET</span>
+                            <code>/api/statistics</code>
+                        </div>
+                        <p>Get overall statistics and product analytics</p>
+                        <button class="btn btn-small" onclick="testEndpoint('/api/statistics')">Test</button>
+                    </div>
+                    <div class="api-endpoint">
+                        <div class="endpoint-header">
+                            <span class="method get">GET</span>
+                            <code>/api/products</code>
+                        </div>
+                        <p>List all products with latest prices</p>
+                        <button class="btn btn-small" onclick="testEndpoint('/api/products')">Test</button>
+                    </div>
+                    <div class="api-endpoint">
+                        <div class="endpoint-header">
+                            <span class="method get">GET</span>
+                            <code>/api/exports?product=X&limit=N</code>
+                        </div>
+                        <p>Get export records with optional filtering</p>
+                        <button class="btn btn-small" onclick="testEndpoint('/api/exports?limit=5')">Test</button>
+                    </div>
+                    <div class="api-endpoint">
+                        <div class="endpoint-header">
+                            <span class="method get">GET</span>
+                            <code>/api/predictions</code>
+                        </div>
+                        <p>Get AI price predictions for all products</p>
+                        <button class="btn btn-small" onclick="testEndpoint('/api/predictions')">Test</button>
+                    </div>
+                    <div class="api-endpoint">
+                        <div class="endpoint-header">
+                            <span class="method get">GET</span>
+                            <code>/api/forecast?product=X&months=N</code>
+                        </div>
+                        <p>Get multi-month price forecast</p>
+                        <button class="btn btn-small" onclick="testEndpoint('/api/forecast?product=OLIVE_OIL&months=3')">Test</button>
+                    </div>
+                    <div class="api-endpoint">
+                        <div class="endpoint-header">
+                            <span class="method get">GET</span>
+                            <code>/api/training</code>
+                        </div>
+                        <p>Get model training information</p>
+                        <button class="btn btn-small" onclick="testEndpoint('/api/training')">Test</button>
+                    </div>
+                    <div class="api-endpoint">
+                        <div class="endpoint-header">
+                            <span class="method get">GET</span>
+                            <code>/api/charts?type=X&product=Y</code>
+                        </div>
+                        <p>Get chart data (timeseries/distribution)</p>
+                        <button class="btn btn-small" onclick="testEndpoint('/api/charts?type=timeseries&product=OLIVE_OIL')">Test</button>
+                    </div>
+                </div>
+                <!-- API Response Panel -->
+                <div class="card" id="apiResponseCard" style="display:none;">
+                    <div class="card-header">
+                        <h3>API Response</h3>
+                        <button class="btn btn-small" onclick="closeApiResponse()">✕</button>
+                    </div>
+                    <pre id="apiResponse" class="code-block"></pre>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
+

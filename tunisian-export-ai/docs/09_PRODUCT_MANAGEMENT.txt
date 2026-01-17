@@ -1,0 +1,337 @@
+================================================================================
+           TUNISIA AGRICULTURAL EXPORT AI - PRODUCT MANAGEMENT GUIDE
+================================================================================
+
+DOCUMENT 9 OF 9: Dynamic Product Management System
+
+================================================================================
+                         INTRODUCTION
+================================================================================
+
+This document explains the Product Management feature that allows you to:
+- Add new products (like Bananas, Strawberries, etc.)
+- Delete custom products
+- Upload datasets for products
+- Automatically train AI prediction models
+- View and manage product data
+
+================================================================================
+                         ACCESSING PRODUCT MANAGER
+================================================================================
+
+1. Open the web portal: http://localhost:9092
+2. Click "🛠️ Product Manager" in the sidebar
+3. You'll see:
+   - Add New Product form at the top
+   - List of all products (built-in + custom) below
+
+================================================================================
+                         PRODUCT TYPES
+================================================================================
+
+There are TWO types of products:
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  BUILT-IN PRODUCTS                                                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  These are pre-defined products that come with the system:                  │
+│                                                                              │
+│  🫒 Olive Oil (Huile d'olive)     - 300 records                             │
+│  🌴 Dates (Dattes)                - 200 records                             │
+│  🍊 Citrus Fruits (Agrumes)       - 150 records                             │
+│  🌾 Wheat (Blé)                   - 75 records                              │
+│  🍅 Tomatoes (Tomates)            - 100 records                             │
+│  🌶️ Peppers (Piments)             - 75 records                              │
+│  🥜 Almonds (Amandes)             - 0 records (no data yet)                 │
+│  🥜 Pistachios (Pistaches)        - 0 records (no data yet)                 │
+│  🍇 Figs (Figues)                 - 0 records (no data yet)                 │
+│  🍎 Pomegranates (Grenades)       - 0 records (no data yet)                 │
+│                                                                              │
+│  ⚠️ Built-in products CANNOT be deleted                                     │
+│  ⚠️ Their datasets come from tunisia_exports.csv                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  CUSTOM PRODUCTS                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  These are products YOU create:                                              │
+│                                                                              │
+│  ✓ Can add new products anytime                                              │
+│  ✓ Can upload custom datasets (CSV format)                                   │
+│  ✓ Can delete products                                                       │
+│  ✓ Can delete datasets separately (keep product, remove data)               │
+│  ✓ Models train automatically when data is uploaded                          │
+│  ✓ Can manually retrain models                                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                         ADDING A NEW PRODUCT
+================================================================================
+
+STEP 1: Fill in the form fields
+--------------------------------
+
+    ┌─────────────────────────────────────────────────────────────────────┐
+    │  ➕ Add New Product                                                  │
+    ├─────────────────────────────────────────────────────────────────────┤
+    │                                                                      │
+    │  Product Name *         Display Name (French)        Code           │
+    │  [ Bananas      ]       [ Bananes           ]        [ BN  ]        │
+    │                                                                      │
+    │  Base Price ($/ton)     Emoji Icon                                  │
+    │  [ 800            ]     [ 🍌  ]              [➕ Add Product]       │
+    │                                                                      │
+    └─────────────────────────────────────────────────────────────────────┘
+
+FIELD DESCRIPTIONS:
+    Product Name *   - Required. Used as the product ID (spaces become _)
+    Display Name     - Optional. French name shown in UI
+    Code             - Optional. 2-3 character code
+    Base Price       - Optional. Default price estimate
+    Emoji            - Optional. Visual icon for the product
+
+STEP 2: Click "➕ Add Product"
+------------------------------
+
+A success notification appears and the product is added to the list.
+
+
+================================================================================
+                         UPLOADING A DATASET
+================================================================================
+
+After adding a product, you need to add data for the AI to train on.
+
+STEP 1: Click "📊 Add Data" on the product card
+
+STEP 2: Enter data in CSV format:
+
+    ┌─────────────────────────────────────────────────────────────────────┐
+    │  📊 Add Dataset for Bananas                                    [✕] │
+    ├─────────────────────────────────────────────────────────────────────┤
+    │                                                                      │
+    │  CSV Format: date,price,volume,destination,indicator                │
+    │  Example: 2024-01-15,1500,100,France,RISING                         │
+    │                                                                      │
+    │  ┌─────────────────────────────────────────────────────────────┐    │
+    │  │ date,price,volume,destination,indicator                      │    │
+    │  │ 2024-01-15,800,100,France,STABLE                            │    │
+    │  │ 2024-02-20,820,110,Germany,RISING                           │    │
+    │  │ 2024-03-10,810,95,Italy,STABLE                              │    │
+    │  │ 2024-04-15,850,120,Spain,RISING                             │    │
+    │  │ ...                                                          │    │
+    │  └─────────────────────────────────────────────────────────────┘    │
+    │                                                                      │
+    │                      [Cancel]  [📥 Upload & Train]                  │
+    └─────────────────────────────────────────────────────────────────────┘
+
+CSV COLUMN DEFINITIONS:
+    date         - Export date (YYYY-MM-DD format)
+    price        - Price per ton in USD
+    volume       - Export volume in tons (optional, default: 100)
+    destination  - Country name (optional, default: France)
+    indicator    - STABLE, RISING, FALLING, or VOLATILE (optional)
+
+STEP 3: Click "📥 Upload & Train"
+
+The system will:
+1. Parse and validate your CSV data
+2. Store the records
+3. AUTOMATICALLY train a prediction model
+4. Calculate accuracy and predicted prices
+5. Update the product card with results
+
+
+================================================================================
+                         AUTOMATIC AI TRAINING
+================================================================================
+
+When you upload a dataset, the AI model trains automatically!
+
+TRAINING ALGORITHM:
+    - Weighted Moving Average (WMA)
+    - Trend Analysis
+    - Uses last 12 records for prediction
+    - More recent prices have higher weight
+
+MINIMUM REQUIREMENTS:
+    - At least 3 data records to train
+    - More data = better accuracy
+
+WHAT YOU GET AFTER TRAINING:
+    ┌─────────────────────────────────────────────────────────────────────┐
+    │  🍌 BANANAS [custom]                                                 │
+    ├─────────────────────────────────────────────────────────────────────┤
+    │  Current Price: $800         Predicted: $888                         │
+    │  Records: 12                 Accuracy: 85.6%                         │
+    ├─────────────────────────────────────────────────────────────────────┤
+    │  ✓ Has Data    🧠 Trained                                            │
+    ├─────────────────────────────────────────────────────────────────────┤
+    │  [📋 View Data] [📊 Add Data] [🧠 Train] [🗑️ Data] [✕]              │
+    └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                         MANAGING PRODUCTS
+================================================================================
+
+AVAILABLE ACTIONS FOR CUSTOM PRODUCTS:
+--------------------------------------
+
+[📋 View Data]     View the dataset in a table format
+[📊 Add Data]      Add more data to the product (appends to existing)
+[🧠 Train]         Manually retrain the prediction model
+[🗑️ Data]          Delete ONLY the dataset (keeps the product)
+[✕]                Delete the entire product
+
+DELETING A PRODUCT:
+-------------------
+When you delete a product, you're asked:
+    "Do you also want to delete its dataset?"
+    
+    YES → Deletes product AND all data files
+    NO  → Deletes product but keeps data on disk
+
+RETRAINING ALL MODELS:
+----------------------
+Click "🧠 Retrain All" in the Product Manager header to retrain
+all models (both built-in and custom) at once.
+
+
+================================================================================
+                         API ENDPOINTS
+================================================================================
+
+The Product Manager adds these REST API endpoints:
+
+GET /api/manage/products
+    Returns all products (built-in + custom)
+    
+POST /api/manage/products
+    Add new product
+    Body: name=X&frenchName=Y&code=Z&basePrice=N&emoji=E
+    
+DELETE /api/manage/products?id=X&deleteDataset=true
+    Delete a custom product
+    
+GET /api/manage/dataset?id=X
+    Get dataset for a product
+    
+POST /api/manage/dataset?id=X
+    Upload dataset (CSV format)
+    Body: csvData=... (URL encoded)
+    
+DELETE /api/manage/dataset?id=X
+    Delete dataset for a product
+    
+POST /api/manage/train?id=X
+    Train model for specific product
+    
+POST /api/manage/train
+    Retrain ALL models
+
+
+================================================================================
+                         DATA PERSISTENCE
+================================================================================
+
+WHERE IS DATA STORED?
+---------------------
+
+    tunisian-export-ai/
+    └── data/
+        ├── custom_products.json       ← Product metadata
+        └── custom_products/
+            ├── ABCD1234_dataset.csv   ← Dataset for product ABCD1234
+            ├── EFGH5678_dataset.csv   ← Dataset for product EFGH5678
+            └── ...
+
+WHAT'S SAVED?
+-------------
+- Product name, french name, code, base price, emoji
+- Dataset records
+- Training status and results
+- Predicted prices and accuracy
+
+WHEN IS DATA SAVED?
+-------------------
+- Automatically when you add/delete products
+- Automatically when you upload datasets
+- Automatically when models are trained
+
+DATA SURVIVES SERVER RESTARTS:
+------------------------------
+Yes! When the server starts, it loads:
+1. Built-in product data from tunisia_exports.csv
+2. Custom products from data/custom_products.json
+3. Custom datasets from data/custom_products/*.csv
+
+
+================================================================================
+                         EXAMPLE: ADDING STRAWBERRIES
+================================================================================
+
+Let's walk through adding a new product:
+
+1. Go to Product Manager section
+
+2. Fill in the form:
+   - Product Name: Strawberries
+   - Display Name: Fraises
+   - Code: ST
+   - Base Price: 2500
+   - Emoji: 🍓
+
+3. Click "➕ Add Product"
+   → Success: "Product 'Strawberries' added successfully!"
+
+4. Find the new Strawberries card
+   → Shows: 📭 No Data, ⏳ Not Trained
+
+5. Click "📊 Add Data"
+
+6. Paste your CSV data:
+   date,price,volume,destination,indicator
+   2024-01-10,2400,50,France,STABLE
+   2024-02-15,2500,55,Germany,RISING
+   2024-03-20,2550,60,Italy,RISING
+   2024-04-25,2480,52,Spain,STABLE
+   2024-05-30,2600,65,France,RISING
+
+7. Click "📥 Upload & Train"
+   → Success: "Added 5 records. Model trained!"
+
+8. Product card now shows:
+   - Current: $2,500
+   - Predicted: $2,580
+   - Records: 5
+   - Accuracy: 87.2%
+   - Status: ✓ Has Data, 🧠 Trained
+
+
+================================================================================
+                         TIPS & BEST PRACTICES
+================================================================================
+
+1. MORE DATA = BETTER PREDICTIONS
+   Upload at least 12 months of data for best results
+
+2. CONSISTENT FORMAT
+   Always use YYYY-MM-DD for dates
+
+3. REALISTIC PRICES
+   Use actual market prices for accurate predictions
+
+4. REGULAR UPDATES
+   Add new data periodically and retrain models
+
+5. BACKUP YOUR DATA
+   Copy the data/ folder to backup custom products
+
+
+================================================================================
+                      END OF DOCUMENT 9
+================================================================================
+
+

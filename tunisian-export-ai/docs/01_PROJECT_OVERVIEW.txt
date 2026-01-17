@@ -1,0 +1,214 @@
+================================================================================
+           TUNISIA AGRICULTURAL EXPORT AI - PROJECT OVERVIEW
+================================================================================
+
+DOCUMENT 1 OF 8: What is This Project?
+
+================================================================================
+                            INTRODUCTION
+================================================================================
+
+This project is called "Tunisia Agricultural Export Price Prediction and 
+Market Intelligence System". It is a complete software application built 
+using the Java programming language.
+
+WHAT DOES IT DO?
+----------------
+Simply put, this system helps predict the future prices of agricultural 
+products that Tunisia exports to other countries. Tunisia is a North African 
+country known for exporting products like:
+
+    - Olive Oil (Huile d'olive)
+    - Dates (Dattes)  
+    - Citrus Fruits like oranges (Agrumes)
+    - Wheat (Blé)
+    - Tomatoes (Tomates)
+    - Peppers (Piments)
+
+The system analyzes historical data (past prices, volumes, destinations) and 
+uses Artificial Intelligence (AI) to predict what prices might be in the future.
+
+
+================================================================================
+                         WHY WAS IT CREATED?
+================================================================================
+
+This project was created for EDUCATIONAL purposes to demonstrate:
+
+1. JAVA PROGRAMMING
+   - How to write professional Java code
+   - How to use modern Java features (version 21)
+   - How to organize a large project properly
+
+2. OBJECT-ORIENTED PROGRAMMING (OOP)
+   - How to design software using classes and objects
+   - How to use inheritance, encapsulation, and polymorphism
+   - How to apply design patterns
+
+3. ARTIFICIAL INTELLIGENCE / MACHINE LEARNING
+   - How to integrate AI libraries into Java applications
+   - How to build prediction models
+   - How to generate reports using AI
+
+4. WEB DEVELOPMENT
+   - How to create a web-based dashboard
+   - How to build REST APIs (Application Programming Interfaces)
+   - How to visualize data with charts
+
+
+================================================================================
+                         MAIN COMPONENTS
+================================================================================
+
+The project has several main parts:
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           PROJECT COMPONENTS                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  1. DATA LAYER                                                               │
+│     └── Handles loading and storing export data from CSV files              │
+│                                                                              │
+│  2. MODEL LAYER                                                              │
+│     └── Defines what an "export" is, what a "product" is, etc.              │
+│                                                                              │
+│  3. AI/PREDICTION LAYER                                                      │
+│     └── Uses machine learning to predict future prices                       │
+│                                                                              │
+│  4. WEB SERVER LAYER                                                         │
+│     └── Serves the web dashboard and API endpoints                           │
+│                                                                              │
+│  5. REPORT GENERATION LAYER                                                  │
+│     └── Creates market intelligence reports using AI                         │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                         THE DATASET
+================================================================================
+
+The project uses a dataset of Tunisian agricultural exports. Here's what it 
+contains:
+
+FILE: tunisia_agricultural_exports_sample.csv
+
+TOTAL RECORDS: 900 export transactions
+TIME PERIOD: January 2000 to December 2024 (24 years of data)
+PRODUCTS: 6 different agricultural products
+DESTINATIONS: 11 different countries
+
+SAMPLE DATA:
+┌────────────┬──────────────┬───────────┬────────┬─────────────┬───────────┐
+│ Date       │ Product      │ Price/Ton │ Volume │ Destination │ Indicator │
+├────────────┼──────────────┼───────────┼────────┼─────────────┼───────────┤
+│ 2024-01-15 │ OLIVE_OIL    │ $3,500    │ 120t   │ France      │ RISING    │
+│ 2024-02-10 │ DATES        │ $2,800    │ 85t    │ Germany     │ STABLE    │
+│ 2024-03-05 │ CITRUS_FRUITS│ $1,200    │ 200t   │ Italy       │ VOLATILE  │
+└────────────┴──────────────┴───────────┴────────┴─────────────┴───────────┘
+
+Each row represents one export transaction with:
+- DATE: When the export happened
+- PRODUCT: What was exported
+- PRICE PER TON: How much money per 1000 kg
+- VOLUME: How many tons were exported
+- DESTINATION: Which country received the goods
+- INDICATOR: Market condition (stable, rising, falling, volatile)
+
+
+================================================================================
+                         THE WEB DASHBOARD
+================================================================================
+
+The project includes a beautiful web-based dashboard that you can open in any 
+web browser (Chrome, Firefox, Edge, etc.).
+
+ACCESS URL: http://localhost:9091
+
+The dashboard has 8 sections accessible via a sidebar menu:
+
+1. OVERVIEW (Home page)
+   - Shows key statistics at a glance
+   - Displays prediction cards for each product
+   - Interactive price charts
+
+2. AI PREDICTIONS
+   - Detailed predictions with confidence scores
+   - Shows current price vs. predicted price
+   - Percentage change indicators
+
+3. ANALYTICS
+   - Comprehensive statistics
+   - Per-product breakdowns
+   - Historical data analysis
+
+4. EXPORT DATA
+   - Browse all 900 export records
+   - Filter by product type
+   - Export data to CSV
+
+5. FORECASTING
+   - 6-month price predictions
+   - Visual bar charts
+   - Confidence intervals
+
+6. ML MODELS
+   - Information about trained models
+   - Accuracy metrics (R² scores)
+   - Training details
+
+7. AI REPORTS
+   - Generate market intelligence reports
+   - Multiple report types available
+   - Copy or download reports
+
+8. API DOCS
+   - Technical documentation
+   - Test API endpoints live
+   - JSON response viewer
+
+
+================================================================================
+                         HOW TO RUN IT
+================================================================================
+
+STEP 1: Make sure you have Java 21 and Maven installed on your computer
+
+STEP 2: Open a terminal/command prompt
+
+STEP 3: Navigate to the project folder:
+        cd tunisian-export-ai
+
+STEP 4: Run the start script:
+        start.bat  (on Windows)
+
+STEP 5: Open your browser and go to:
+        http://localhost:9091
+
+That's it! The dashboard will appear with all features ready to use.
+
+
+================================================================================
+                         SUMMARY
+================================================================================
+
+This project demonstrates:
+
+✓ Professional Java 21 programming
+✓ Object-Oriented design principles
+✓ Machine Learning for price prediction
+✓ Web-based data visualization
+✓ REST API development
+✓ AI-powered report generation
+✓ Clean code architecture
+✓ Real-world data handling
+
+It serves as both a functional application AND an educational resource for 
+learning modern Java development with AI integration.
+
+
+================================================================================
+                      END OF DOCUMENT 1
+              Next: 02_TECHNICAL_ARCHITECTURE.txt
+================================================================================
+

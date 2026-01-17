@@ -1,0 +1,468 @@
+================================================================================
+           TUNISIA AGRICULTURAL EXPORT AI - API REFERENCE
+================================================================================
+
+DOCUMENT 6 OF 8: Complete REST API Documentation
+
+================================================================================
+                         WHAT IS A REST API?
+================================================================================
+
+REST API stands for "REpresentational State Transfer Application Programming 
+Interface". In simple terms:
+
+- API: A way for programs to talk to each other
+- REST: A style of communication using URLs and HTTP methods
+- HTTP: The protocol web browsers use (like when you visit a website)
+
+EXAMPLE:
+--------
+When you visit http://localhost:9091/api/status, you're making an API call.
+The server responds with data (usually in JSON format).
+
+
+================================================================================
+                         BASE URL
+================================================================================
+
+All API endpoints start with:
+
+    http://localhost:9091
+
+
+================================================================================
+                         HTTP METHODS
+================================================================================
+
+This API uses GET requests (reading data):
+
+    GET = Retrieve information (like viewing a webpage)
+
+In the future, other methods could be added:
+    POST = Create new data
+    PUT = Update existing data
+    DELETE = Remove data
+
+
+================================================================================
+                         RESPONSE FORMAT
+================================================================================
+
+All responses are in JSON format.
+
+WHAT IS JSON?
+-------------
+JSON (JavaScript Object Notation) is a text format for data.
+It uses key-value pairs and is easy to read.
+
+Example:
+    {
+        "name": "Olive Oil",
+        "price": 4400,
+        "destination": "France",
+        "isRising": true
+    }
+
+
+================================================================================
+                    ENDPOINT 1: GET /api/status
+================================================================================
+
+PURPOSE: Check if the system is running and get basic info.
+
+REQUEST:
+    GET http://localhost:9091/api/status
+
+RESPONSE:
+    {
+        "status": "running",
+        "modelsLoaded": true,
+        "dataRecords": 900,
+        "trainedProducts": 6,
+        "trainingDate": "2025-12-28 20:16:23",
+        "serverTime": "2025-12-28T20:19:15.800969500",
+        "javaVersion": "21.0.9"
+    }
+
+FIELDS EXPLAINED:
+    status          - "running" if server is operational
+    modelsLoaded    - true if AI models are ready
+    dataRecords     - Number of export records loaded
+    trainedProducts - Number of products with trained models
+    trainingDate    - When models were last trained
+    serverTime      - Current server time
+    javaVersion     - Java version running the server
+
+
+================================================================================
+                    ENDPOINT 2: GET /api/statistics
+================================================================================
+
+PURPOSE: Get comprehensive statistics about the export data.
+
+REQUEST:
+    GET http://localhost:9091/api/statistics
+
+RESPONSE:
+    {
+        "totalRecords": 900,
+        "startDate": "2000-01-15",
+        "endDate": "2024-12-01",
+        "averagePrice": 1783.91,
+        "minPrice": 180.0,
+        "maxPrice": 4650.0,
+        "totalVolume": 150045,
+        "uniqueCountries": 11,
+        "productStatistics": [
+            {
+                "product": "OLIVE_OIL",
+                "displayName": "Huile d'olive",
+                "recordCount": 300,
+                "avgPrice": 2656.96,
+                "minPrice": 1100.0,
+                "maxPrice": 4650.0,
+                "totalVolume": 48252
+            },
+            ... (more products)
+        ]
+    }
+
+FIELDS EXPLAINED:
+    totalRecords      - Total number of export records
+    startDate         - Earliest date in dataset
+    endDate           - Latest date in dataset
+    averagePrice      - Average price across all products
+    minPrice          - Lowest price in dataset
+    maxPrice          - Highest price in dataset
+    totalVolume       - Total tons exported
+    uniqueCountries   - Number of export destinations
+    productStatistics - Array of per-product statistics
+
+
+================================================================================
+                    ENDPOINT 3: GET /api/products
+================================================================================
+
+PURPOSE: List all products with their current status.
+
+REQUEST:
+    GET http://localhost:9091/api/products
+
+RESPONSE:
+    [
+        {
+            "id": "OLIVE_OIL",
+            "name": "Huile d'olive",
+            "records": 300,
+            "latestPrice": 4400.0,
+            "modelTrained": true
+        },
+        {
+            "id": "DATES",
+            "name": "Dattes",
+            "records": 200,
+            "latestPrice": 3400.0,
+            "modelTrained": true
+        },
+        ... (more products)
+    ]
+
+FIELDS EXPLAINED:
+    id           - Product identifier (enum name)
+    name         - Display name (French)
+    records      - Number of export records for this product
+    latestPrice  - Most recent price in dataset
+    modelTrained - Whether prediction model is ready
+
+
+================================================================================
+                    ENDPOINT 4: GET /api/exports
+================================================================================
+
+PURPOSE: Retrieve export records with optional filtering.
+
+REQUEST:
+    GET http://localhost:9091/api/exports
+    GET http://localhost:9091/api/exports?product=OLIVE_OIL
+    GET http://localhost:9091/api/exports?limit=100
+    GET http://localhost:9091/api/exports?product=DATES&limit=25
+
+QUERY PARAMETERS:
+    product  - Filter by product type (OLIVE_OIL, DATES, etc.)
+    limit    - Maximum records to return (default: 50)
+
+RESPONSE:
+    {
+        "total": 300,
+        "returned": 50,
+        "data": [
+            {
+                "date": "2024-12-01",
+                "product": "OLIVE_OIL",
+                "productName": "Huile d'olive",
+                "price": 4400.0,
+                "volume": 160.0,
+                "country": "Spain",
+                "indicator": "RISING"
+            },
+            ... (more records)
+        ]
+    }
+
+FIELDS EXPLAINED:
+    total       - Total matching records
+    returned    - Records returned in this response
+    data        - Array of export records
+    date        - Export date (YYYY-MM-DD)
+    product     - Product identifier
+    productName - Display name
+    price       - Price per ton (USD)
+    volume      - Export volume (tons)
+    country     - Destination country
+    indicator   - Market indicator (STABLE/RISING/FALLING/VOLATILE)
+
+
+================================================================================
+                    ENDPOINT 5: GET /api/predictions
+================================================================================
+
+PURPOSE: Get AI predictions for all products.
+
+REQUEST:
+    GET http://localhost:9091/api/predictions
+
+RESPONSE:
+    [
+        {
+            "product": "OLIVE_OIL",
+            "productName": "Huile d'olive",
+            "predictedPrice": 4171.04,
+            "currentPrice": 4400.0,
+            "change": -228.96,
+            "changePercent": -5.2,
+            "confidence": 80.0,
+            "status": "COMPLETED",
+            "predictionDate": "2026-01-28"
+        },
+        ... (more products)
+    ]
+
+FIELDS EXPLAINED:
+    product        - Product identifier
+    productName    - Display name
+    predictedPrice - AI predicted price for next period
+    currentPrice   - Most recent actual price
+    change         - Absolute difference (predicted - current)
+    changePercent  - Percentage change
+    confidence     - Model confidence (0-100)
+    status         - Prediction status
+    predictionDate - Date the prediction is for
+
+
+================================================================================
+                    ENDPOINT 6: GET /api/forecast
+================================================================================
+
+PURPOSE: Get multi-month price forecast.
+
+REQUEST:
+    GET http://localhost:9091/api/forecast
+    GET http://localhost:9091/api/forecast?product=DATES
+    GET http://localhost:9091/api/forecast?product=OLIVE_OIL&months=12
+
+QUERY PARAMETERS:
+    product - Product to forecast (default: OLIVE_OIL)
+    months  - Number of months to forecast (default: 6)
+
+RESPONSE:
+    {
+        "product": "OLIVE_OIL",
+        "months": 6,
+        "forecast": [
+            {
+                "date": "2026-01-28",
+                "price": 4200.50,
+                "confidence": 80
+            },
+            {
+                "date": "2026-02-28",
+                "price": 4250.25,
+                "confidence": 75
+            },
+            ... (more months)
+        ]
+    }
+
+FIELDS EXPLAINED:
+    product    - Product being forecasted
+    months     - Number of months forecasted
+    forecast   - Array of monthly forecasts
+    date       - Future date
+    price      - Predicted price
+    confidence - Confidence for this prediction (decreases over time)
+
+
+================================================================================
+                    ENDPOINT 7: GET /api/training
+================================================================================
+
+PURPOSE: Get information about model training.
+
+REQUEST:
+    GET http://localhost:9091/api/training
+
+RESPONSE:
+    {
+        "trained": true,
+        "trainingDate": "2025-12-28 20:16:23",
+        "trainedProducts": "TOMATOES,PEPPERS,OLIVE_OIL,CITRUS_FRUITS,WHEAT,DATES",
+        "totalRecords": 900,
+        "modelCount": 6,
+        "algorithm": "Weighted Moving Average + Trend Analysis",
+        "accuracy": {
+            "TOMATOES": 0.899,
+            "PEPPERS": 0.913,
+            "OLIVE_OIL": 0.900,
+            "CITRUS_FRUITS": 0.910,
+            "WHEAT": 0.851,
+            "DATES": 0.922
+        }
+    }
+
+FIELDS EXPLAINED:
+    trained         - Whether training is complete
+    trainingDate    - When training occurred
+    trainedProducts - Comma-separated list of trained products
+    totalRecords    - Records used for training
+    modelCount      - Number of models trained
+    algorithm       - Algorithm used
+    accuracy        - R² accuracy score per product (0-1)
+
+
+================================================================================
+                    ENDPOINT 8: GET /api/charts
+================================================================================
+
+PURPOSE: Get data formatted for chart display.
+
+REQUEST:
+    GET http://localhost:9091/api/charts?type=timeseries&product=OLIVE_OIL
+    GET http://localhost:9091/api/charts?type=distribution&product=DATES
+
+QUERY PARAMETERS:
+    type    - Chart type: "timeseries" or "distribution"
+    product - Product to chart
+
+RESPONSE (timeseries):
+    {
+        "labels": ["2020-01-15", "2020-02-20", "2020-03-10", ...],
+        "prices": [2500.0, 2550.0, 2600.0, ...]
+    }
+
+RESPONSE (distribution):
+    {
+        "labels": ["France", "Germany", "Italy", "Spain", ...],
+        "values": [45, 30, 25, 20, ...]
+    }
+
+FIELDS EXPLAINED:
+    labels - X-axis labels (dates or country names)
+    prices - Price values for timeseries
+    values - Count values for distribution
+
+
+================================================================================
+                    ENDPOINT 9: GET /api/report
+================================================================================
+
+PURPOSE: Generate AI-powered market intelligence reports.
+
+REQUEST:
+    GET http://localhost:9091/api/report?type=market_summary
+    GET http://localhost:9091/api/report?type=price_analysis&product=OLIVE_OIL
+    GET http://localhost:9091/api/report?type=executive_brief
+
+QUERY PARAMETERS:
+    type    - Report type:
+              - market_summary
+              - price_analysis
+              - trend_forecast
+              - executive_brief
+              - full_report
+    product - Focus product (optional, default: all)
+
+RESPONSE:
+    {
+        "generatedAt": "2025-12-28 20:20:42",
+        "reportType": "Executive Brief",
+        "model": "LLM Market Intelligence Engine v1.0",
+        "title": "📋 Executive Brief",
+        "content": "<h3>📋 Executive Summary</h3><p>This brief provides..."
+    }
+
+FIELDS EXPLAINED:
+    generatedAt - Timestamp of generation
+    reportType  - Type of report generated
+    model       - AI model used
+    title       - Report title
+    content     - HTML-formatted report content
+
+
+================================================================================
+                         ERROR RESPONSES
+================================================================================
+
+When something goes wrong, the API returns an error response:
+
+    {
+        "error": true,
+        "message": "Invalid product type: BANANAS",
+        "code": 400
+    }
+
+HTTP STATUS CODES:
+    200 - Success
+    400 - Bad Request (invalid parameters)
+    404 - Not Found (endpoint doesn't exist)
+    500 - Server Error (something went wrong internally)
+
+
+================================================================================
+                         USING THE API
+================================================================================
+
+FROM A BROWSER:
+---------------
+Just type the URL in your browser's address bar.
+Example: http://localhost:9091/api/status
+
+FROM COMMAND LINE (PowerShell):
+-------------------------------
+    Invoke-RestMethod -Uri "http://localhost:9091/api/status"
+
+FROM COMMAND LINE (curl):
+-------------------------
+    curl http://localhost:9091/api/status
+
+FROM JAVASCRIPT:
+----------------
+    fetch('/api/status')
+        .then(response => response.json())
+        .then(data => console.log(data));
+
+FROM JAVA:
+----------
+    HttpClient client = HttpClient.newHttpClient();
+    HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("http://localhost:9091/api/status"))
+        .build();
+    HttpResponse<String> response = client.send(request, 
+        HttpResponse.BodyHandlers.ofString());
+    System.out.println(response.body());
+
+
+================================================================================
+                      END OF DOCUMENT 6
+              Next: 07_SETUP_AND_INSTALLATION.txt
+================================================================================
+

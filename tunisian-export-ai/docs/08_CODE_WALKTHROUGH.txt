@@ -1,0 +1,632 @@
+================================================================================
+           TUNISIA AGRICULTURAL EXPORT AI - CODE WALKTHROUGH
+================================================================================
+
+DOCUMENT 8 OF 8: Understanding the Source Code
+
+================================================================================
+                         INTRODUCTION
+================================================================================
+
+This document walks through the actual source code, explaining what each 
+file does and how the pieces fit together. Think of it as a guided tour
+of the codebase.
+
+
+================================================================================
+                    FILE: pom.xml (Project Configuration)
+================================================================================
+
+LOCATION: tunisian-export-ai/pom.xml
+
+WHAT IT IS:
+Maven's configuration file. Defines project settings and dependencies.
+
+KEY SECTIONS:
+
+1. Project Info:
+    <groupId>tn.isg.economics</groupId>      ← Organization identifier
+    <artifactId>tunisian-export-ai</artifactId>  ← Project name
+    <version>1.0-SNAPSHOT</version>          ← Version number
+
+2. Java Version:
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
+
+3. Dependencies (Libraries Used):
+    - DJL (Deep Java Library): AI/ML framework
+    - Jackson: JSON processing
+    - Lombok: Reduces boilerplate code
+    - SLF4J: Logging
+    - JUnit 5: Testing
+
+WHY IT MATTERS:
+When you run "mvn install", Maven reads this file to know what to download
+and how to build the project.
+
+
+================================================================================
+                    MODEL CLASSES (Data Structures)
+================================================================================
+
+LOCATION: src/main/java/tn/isg/economics/model/
+
+These define the "shape" of data in our application.
+
+----- ProductType.java -----
+
+    public enum ProductType {
+        OLIVE_OIL("Huile d'olive"),
+        DATES("Dattes"),
+        CITRUS_FRUITS("Agrumes"),
+        WHEAT("Blé"),
+        TOMATOES("Tomates"),
+        PEPPERS("Piments");
+        
+        private final String frenchName;
+        
+        ProductType(String frenchName) {
+            this.frenchName = frenchName;
+        }
+        
+        public String getFrenchName() {
+            return frenchName;
+        }
+    }
+
+EXPLANATION:
+- This is an ENUM (enumeration) with 6 fixed values
+- Each product has a French name stored with it
+- getFrenchName() returns the French translation
+
+
+----- MarketIndicator.java -----
+
+    public enum MarketIndicator {
+        STABLE,
+        VOLATILE,
+        RISING,
+        FALLING,
+        UNPREDICTABLE
+    }
+
+EXPLANATION:
+- Simple enum with market condition states
+- Used to describe whether prices are going up, down, or staying flat
+
+
+----- DestinationCountry.java -----
+
+    public enum DestinationCountry {
+        FRANCE("France"),
+        GERMANY("Germany"),
+        SPAIN("Spain"),
+        ITALY("Italy"),
+        UK("United Kingdom"),
+        USA("United States"),
+        CANADA("Canada"),
+        NETHERLANDS("Netherlands"),
+        LIBYA("Libya"),
+        ALGERIA("Algeria"),
+        MOROCCO("Morocco");
+        
+        private final String displayName;
+        // ... constructor and getter
+    }
+
+EXPLANATION:
+- Countries that Tunisia exports to
+- Each has a display name for the UI
+
+
+----- ExportData.java -----
+
+    public record ExportData(
+        String id,
+        LocalDate date,
+        ProductType productType,
+        double pricePerTon,
+        double volume,
+        DestinationCountry destinationCountry,
+        MarketIndicator indicator,
+        double exchangeRate,
+        int quality
+    ) {
+        // Validation in constructor
+        public ExportData {
+            Objects.requireNonNull(id, "ID cannot be null");
+            Objects.requireNonNull(date, "Date cannot be null");
+            // ... more validation
+            
+            if (pricePerTon < 0) {
+                throw new IllegalArgumentException("Price cannot be negative");
+            }
+        }
+    }
+
+EXPLANATION:
+- This is a RECORD (immutable data class)
+- Represents one export transaction
+- Has validation to prevent invalid data
+- Automatically gets: constructor, getters, equals, hashCode, toString
+
+
+================================================================================
+                    SERVICE INTERFACES
+================================================================================
+
+LOCATION: src/main/java/tn/isg/economics/service/
+
+Interfaces define WHAT operations are possible without saying HOW.
+
+----- PredictionService.java -----
+
+    public interface PredictionService {
+        
+        PricePrediction predictPrice(ExportData exportData);
+        
+        List<PricePrediction> predictBatch(List<ExportData> data);
+        
+        double getModelAccuracy();
+    }
+
+EXPLANATION:
+- Any class that "implements" this must provide these 3 methods
+- Allows swapping different prediction implementations
+- Example: SimpleMLPredictor implements PredictionService
+
+
+----- Functional Interfaces -----
+
+    @FunctionalInterface
+    public interface ExportFilter {
+        boolean test(ExportData data);
+    }
+
+EXPLANATION:
+- Has exactly ONE method
+- Can be used with lambda expressions
+- Example: data -> data.productType() == ProductType.OLIVE_OIL
+
+
+================================================================================
+                    AI/PREDICTION CLASSES
+================================================================================
+
+LOCATION: src/main/java/tn/isg/economics/ai/
+
+----- BaseAIModel.java -----
+
+    public abstract class BaseAIModel implements PredictionService {
+        
+        protected String modelName;
+        protected boolean isLoaded = false;
+        
+        // Shared implementation
+        protected void logPrediction(PricePrediction prediction) {
+            System.out.println("Prediction: " + prediction);
+        }
+        
+        // Abstract - must be implemented by subclasses
+        public abstract void loadModel();
+        public abstract void unloadModel();
+    }
+
+EXPLANATION:
+- ABSTRACT class - cannot be instantiated directly
+- Provides common functionality for all AI models
+- Subclasses must implement loadModel() and unloadModel()
+
+
+----- SimpleMLPredictor.java -----
+
+    public class SimpleMLPredictor extends BaseAIModel {
+        
+        @Override
+        public void loadModel() {
+            this.modelName = "SimpleML";
+            this.isLoaded = true;
+        }
+        
+        @Override
+        public PricePrediction predictPrice(ExportData exportData) {
+            // Simple prediction logic
+            double basePrice = exportData.pricePerTon();
+            double predicted = basePrice * (1 + Math.random() * 0.1);
+            
+            return new PricePrediction(
+                LocalDate.now().plusMonths(1),
+                exportData.productType(),
+                predicted,
+                0.75,  // confidence
+                modelName,
+                PredictionStatus.COMPLETED
+            );
+        }
+    }
+
+EXPLANATION:
+- EXTENDS BaseAIModel (inherits from it)
+- Provides simple prediction implementation
+- Used as fallback when complex models aren't available
+
+
+================================================================================
+                    DATA LOADING
+================================================================================
+
+LOCATION: src/main/java/tn/isg/economics/data/
+
+----- CsvDataLoader.java -----
+
+    public class CsvDataLoader {
+        
+        public List<ExportData> loadExportData(String filePath) throws IOException {
+            List<ExportData> exportData = new ArrayList<>();
+            
+            Path path = Path.of(filePath);
+            List<String> lines = Files.readAllLines(path);
+            
+            // Skip header line, process data
+            for (int i = 1; i < lines.size(); i++) {
+                String line = lines.get(i);
+                String[] parts = line.split(",");
+                
+                // Parse each field
+                LocalDate date = LocalDate.parse(parts[0]);
+                ProductType product = ProductType.valueOf(parts[1]);
+                double price = Double.parseDouble(parts[2]);
+                double volume = Double.parseDouble(parts[3]);
+                // ... etc
+                
+                ExportData record = new ExportData(...);
+                exportData.add(record);
+            }
+            
+            return exportData;
+        }
+    }
+
+EXPLANATION:
+- Reads CSV file line by line
+- Parses each column into correct data type
+- Creates ExportData objects
+- Returns list of all records
+
+
+================================================================================
+                    THE WEB SERVER
+================================================================================
+
+LOCATION: src/main/java/tn/isg/economics/web/SimpleWebServer.java
+
+This is the heart of the web application. Let's walk through it:
+
+----- Class Definition -----
+
+    public class SimpleWebServer {
+        
+        private static final int DEFAULT_PORT = 8080;
+        private final int port;
+        private HttpServer server;
+        private List<ExportData> exportData = new ArrayList<>();
+        private Map<ProductType, Double> predictions = new HashMap<>();
+
+EXPLANATION:
+- Holds the HTTP server instance
+- Stores loaded export data
+- Stores predictions in a Map (product → predicted price)
+
+
+----- start() Method -----
+
+    public void start() throws IOException {
+        // Step 1: Load data from CSV
+        loadData();
+        
+        // Step 2: Train prediction models
+        trainSimpleModels();
+        
+        // Step 3: Create HTTP server
+        server = HttpServer.create(new InetSocketAddress(port), 0);
+        
+        // Step 4: Register endpoints
+        server.createContext("/", new StaticFileHandler("index.html"));
+        server.createContext("/api/status", exchange -> sendJson(exchange, getStatus()));
+        server.createContext("/api/statistics", exchange -> sendJson(exchange, getStatistics()));
+        // ... more endpoints
+        
+        // Step 5: Start listening
+        server.start();
+    }
+
+EXPLANATION:
+- Loads 900 records from CSV
+- Trains models for each product
+- Sets up HTTP endpoints (URLs)
+- Starts server on specified port
+
+
+----- API Handler Example -----
+
+    private Map<String, Object> getStatus() {
+        Map<String, Object> status = new LinkedHashMap<>();
+        status.put("status", "running");
+        status.put("modelsLoaded", modelsTrained);
+        status.put("dataRecords", exportData.size());
+        status.put("trainedProducts", predictions.size());
+        return status;
+    }
+
+EXPLANATION:
+- Creates a Map with status information
+- This Map gets converted to JSON automatically
+- When you visit /api/status, you see this data
+
+
+----- Training Models -----
+
+    private void trainSimpleModels() {
+        for (ProductType product : ProductType.values()) {
+            
+            // Get data for this product
+            List<ExportData> productData = exportData.stream()
+                .filter(d -> d.productType() == product)
+                .sorted(Comparator.comparing(ExportData::date))
+                .toList();
+            
+            if (productData.size() >= 12) {
+                // Calculate Weighted Moving Average
+                // Calculate Trend
+                // Make prediction
+                predictions.put(product, prediction);
+            }
+        }
+    }
+
+EXPLANATION:
+- Loops through each product type
+- Filters data for that product
+- Calculates prediction using WMA + Trend
+- Stores in predictions map
+
+
+================================================================================
+                    WEB FRONTEND FILES
+================================================================================
+
+LOCATION: src/main/resources/web/
+
+----- index.html -----
+
+The main HTML structure:
+    - Sidebar navigation
+    - Header with status
+    - 8 content sections
+    - Script includes
+
+KEY ELEMENTS:
+    <nav class="sidebar">
+        <li class="nav-item" data-section="overview">Overview</li>
+        <!-- More items -->
+    </nav>
+    
+    <section id="overview" class="section active">
+        <!-- Overview content -->
+    </section>
+
+
+----- style.css -----
+
+All the visual styling:
+    - Dark theme colors (CSS variables)
+    - Card layouts
+    - Chart containers
+    - Responsive breakpoints
+    - Animations
+
+KEY STYLES:
+    :root {
+        --bg-dark: #0a0e17;
+        --accent: #f59e0b;
+    }
+    
+    .card {
+        background: var(--bg-card);
+        border-radius: 16px;
+    }
+
+
+----- script.js -----
+
+JavaScript that makes the page interactive:
+    - Navigation handling
+    - API calls (fetch)
+    - Chart creation
+    - Data display
+
+KEY FUNCTIONS:
+    // Load predictions from API
+    async function loadQuickPredictions() {
+        const response = await fetch('/api/predictions');
+        const predictions = await response.json();
+        // Display in page
+    }
+    
+    // Create chart
+    new Chart(ctx, {
+        type: 'line',
+        data: { labels: [...], datasets: [...] }
+    });
+
+
+================================================================================
+                    EXCEPTION CLASSES
+================================================================================
+
+LOCATION: src/main/java/tn/isg/economics/exception/
+
+Custom exceptions for better error handling:
+
+    public class EconomicIntelligenceException extends Exception {
+        private final ErrorSeverity severity;
+        
+        public enum ErrorSeverity {
+            LOW, MEDIUM, HIGH, CRITICAL
+        }
+    }
+    
+    public class PredictionException extends EconomicIntelligenceException {
+        private final PredictionFailureReason reason;
+        
+        public enum PredictionFailureReason {
+            INSUFFICIENT_DATA,
+            MODEL_NOT_LOADED,
+            INVALID_INPUT
+        }
+    }
+
+EXPLANATION:
+- Custom exceptions provide more context than generic ones
+- ErrorSeverity helps prioritize issues
+- Reason enums explain why something failed
+
+
+================================================================================
+                    CUSTOM ANNOTATIONS
+================================================================================
+
+LOCATION: src/main/java/tn/isg/economics/annotation/
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.TYPE)
+    public @interface AIService {
+        String provider() default "default";
+        String version() default "1.0";
+    }
+
+EXPLANATION:
+- @Retention: Keep annotation info at runtime
+- @Target: Can only be applied to classes (TYPE)
+- Provides metadata about AI services
+
+USAGE:
+    @AIService(provider = "DJL", version = "0.25.0")
+    public class DJLPredictionService { ... }
+
+
+================================================================================
+                    DATA FLOW SUMMARY
+================================================================================
+
+Here's how data flows when you open the dashboard:
+
+    1. USER types http://localhost:9091 in browser
+           │
+           ▼
+    2. BROWSER sends GET request to server
+           │
+           ▼
+    3. SimpleWebServer.handleRoot() receives request
+           │
+           ▼
+    4. SERVER returns index.html
+           │
+           ▼
+    5. BROWSER renders HTML, loads CSS and JS
+           │
+           ▼
+    6. JavaScript calls loadAllData()
+           │
+           ├──► fetch('/api/status')
+           ├──► fetch('/api/predictions')
+           └──► fetch('/api/statistics')
+           │
+           ▼
+    7. SERVER processes each API call:
+           - Reads from in-memory data
+           - Calculates statistics
+           - Returns JSON
+           │
+           ▼
+    8. JAVASCRIPT receives JSON, updates DOM
+           │
+           ▼
+    9. USER sees populated dashboard
+
+
+================================================================================
+                    KEY DESIGN DECISIONS
+================================================================================
+
+1. IN-MEMORY DATA STORAGE
+   - Data loaded once at startup
+   - Fast access (no database queries)
+   - Suitable for 900 records
+
+2. EMBEDDED WEB SERVER
+   - Uses Java's built-in HttpServer
+   - No external web server needed
+   - Single JAR deployment
+
+3. SIMPLE PREDICTION ALGORITHM
+   - Easy to understand
+   - Fast to compute
+   - Good enough for demonstration
+
+4. SINGLE-PAGE APPLICATION (SPA)
+   - One HTML page
+   - JavaScript switches sections
+   - Smooth user experience
+
+5. REST API DESIGN
+   - Clean URL structure
+   - JSON responses
+   - Stateless requests
+
+
+================================================================================
+                    NEXT STEPS FOR LEARNING
+================================================================================
+
+1. READ THE CODE
+   - Start with SimpleWebServer.java
+   - Follow the data flow
+   - Understand each method
+
+2. MAKE SMALL CHANGES
+   - Change a color in CSS
+   - Add a new statistic
+   - Modify a prediction formula
+
+3. ADD A FEATURE
+   - New API endpoint
+   - New chart type
+   - New product type
+
+4. EXPLORE THE LIBRARIES
+   - Learn more about Jackson (JSON)
+   - Explore Chart.js options
+   - Try DJL for real ML models
+
+
+================================================================================
+                      END OF DOCUMENT 8
+================================================================================
+
+DOCUMENTATION COMPLETE!
+
+You have now read all 8 documents:
+    1. Project Overview - What it is
+    2. Technical Architecture - How it's built
+    3. Java Features - Programming concepts used
+    4. AI & Predictions - How prediction works
+    5. Web Portal Guide - How to use the dashboard
+    6. API Reference - All endpoints documented
+    7. Setup & Installation - How to run it
+    8. Code Walkthrough - Understanding the source code
+
+For questions or issues, refer to the relevant document or check README.md.
+
+================================================================================
+
